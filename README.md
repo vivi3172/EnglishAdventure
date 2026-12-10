@@ -3,6 +3,8 @@
 > Explore the world, one English sentence at a time.
 > 每學會一句英文，就多探索一點世界。
 
+🎮 **線上試玩：** https://vivi3172.github.io/EnglishAdventure/
+
 一款 3D 紙雕立體書風格的英語生活冒險網頁遊戲。玩家搬進 English Town，開著小黃車、走進咖啡廳、超市、餐廳和科技公司，
 在完成生活任務的過程中自然使用英文，而不是寫單字卡或做選擇題。
 
