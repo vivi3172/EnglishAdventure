@@ -189,7 +189,7 @@ export function buildCafe() {
   for (const x of [-3.6, 3.6]) {
     const t = new THREE.Group();
     t.add(cyl(0.05, 0.05, 0.9, '#4a5560', 0, 0, 0, 6)); t.add(cyl(0.6, 0.6, 0.08, '#ffffff', 0, 0.9, 0, 16));
-    t.add(cyl(0.05, 0.05, 2.2, '#ddd', 0, 0, 0, 6)); t.add(mesh(new THREE.ConeGeometry(1.2, 0.6, 12), paperMat(x < 0 ? '#ffc93c' : '#e5574c'))); t.children[4].position.y = 2.4;
+    t.add(cyl(0.05, 0.05, 2.2, '#ddd', 0, 0, 0, 6)); t.add(mesh(new THREE.ConeGeometry(1.2, 0.6, 12), paperMat(x < 0 ? '#ffc93c' : '#e5574c'))); t.children[3].position.y = 2.4;
     add(t, 1.4, 'pop'); t.position.set(x, 0.25, 3.4);
   }
   const board = new THREE.Group();

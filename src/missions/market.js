@@ -21,6 +21,7 @@ function collect(c, { who = 'buddy', en, zh, list, hideText = false, ask = true,
   const basket = {};
   const total = () => Object.values(basket).reduce((a, b) => a + b, 0);
   return new Promise((resolve) => {
+    G.__collect = { list, check };
     let misses = 0;
     const render = (msg) => {
       ui.showLine({ who, en, zh, hideText: render.spoken ? hideText && ui.textHidden : hideText, speak: !render.spoken });

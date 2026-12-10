@@ -88,6 +88,7 @@ export class Sound {
 
   // 引擎聲
   startEngine() {
+    if (!this.ctx || this.engine) return;
     const c = this.ctx;
     const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 50;
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220;
@@ -153,6 +154,7 @@ export class Sound {
   // ---- 背景音樂：溫暖輕快的原創小曲，可依場景切換風格 ----
   setMusicStyle(style) { this.musicStyle = style; }
   startMusic() {
+    if (!this.ctx || this.musicTimer) return;
     const styles = {
       town: { bpm: 96, root: 60, chords: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]], mel: [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 5, 7, 5, 4, 2, 4, 5, 4, 2, 1, 2, 0, -1, 0, 2, 3, 4, 2, 1, 0, 0] },
       inside: { bpm: 84, root: 62, chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-5, -1, 2, 5]], mel: [4, -1, 3, -1, 2, 4, 5, -1, 4, 3, 2, -1, 1, 2, 0, -1] },

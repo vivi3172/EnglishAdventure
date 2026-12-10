@@ -24,7 +24,8 @@ export function defaultState() {
     npc: {},                  // NPC 的記憶 { emma: { met, last, order } }
     log: {},                  // { 'YYYY-MM-DD': { secs, words:[], phrases:[], patterns:[], missions:[], acts:{} } }
     skills: {},               // { listening: { ok, n }, ... } 依實際練習紀錄累計
-    daily: null,              // 今日冒險計畫
+    daily: null,
+    mode: 'story',            // story / free / career / conversation / review / relax              // 今日冒險計畫
     speakCount: 0,
     settings: {
       music: 0.6, sfx: 0.8, voice: 1, voiceRate: 1,

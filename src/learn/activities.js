@@ -76,7 +76,7 @@ export function respond(G, spec) {
       const opts = el('div', { class: 'opts' });
       const list = spec.shuffle === false ? spec.options : shuffle(spec.options);
       list.forEach((o, i) => {
-        const b = el('button', { class: 'opt' }, el('span', { class: 'k' }, String.fromCharCode(65 + i)), el('span', {}, o.en, o.zh && G.ui.assist === 'assist' ? el('small', {}, o.zh) : null));
+        const b = el('button', { class: 'opt', 'data-ok': o.ok === true ? '1' : '' }, el('span', { class: 'k' }, String.fromCharCode(65 + i)), el('span', {}, o.en, o.zh && G.ui.assist === 'assist' ? el('small', {}, o.zh) : null));
         b.addEventListener('click', () => {
           if (finished) return;
           if (o.ok === true) { b.classList.add('good'); showFeedback(fb, { level: attempts ? 'good' : 'perfect', tips: o.tip ? [o.tip] : [] }, o.en); }
@@ -123,7 +123,7 @@ export function respond(G, spec) {
     }
 
     function renderType(area, fb) {
-      const inp = el('input', { type: 'text', placeholder: spec.placeholder || 'Type in English…', autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', 'aria-label': 'Your answer' });
+      const inp = el('input', { type: 'text', 'data-answer': spec.answers[0], placeholder: spec.placeholder || 'Type in English…', autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', 'aria-label': 'Your answer' });
       const go = () => {
         if (finished) return;
         const res = evaluate(inp.value, spec);
@@ -222,7 +222,7 @@ export function choose(G, { prompt, options, pics = false, shuffle: sh = true, h
     const fb = el('div', {});
     let wrong = 0;
     (sh ? shuffle(options) : options).forEach((o) => {
-      const b = el('button', { class: 'opt' + (pics ? ' pic' : '') }, pics ? el('span', { class: 'emo' }, o.emo) : null, el('span', {}, o.en, o.zh && !hideZh && G.ui.assist === 'assist' ? el('small', {}, o.zh) : null));
+      const b = el('button', { class: 'opt' + (pics ? ' pic' : ''), 'data-ok': o.ok ? '1' : '' }, pics ? el('span', { class: 'emo' }, o.emo) : null, el('span', {}, o.en, o.zh && !hideZh && G.ui.assist === 'assist' ? el('small', {}, o.zh) : null));
       b.addEventListener('click', () => {
         if (o.ok) { b.classList.add('good'); G.sound.good(); setTimeout(() => resolve({ ok: true, wrong, value: o.value ?? o.en }), 550); }
         else { b.classList.add('bad'); wrong++; G.sound.gentle(); fb.innerHTML = ''; fb.append(el('div', { class: 'feedback bad' }, '🤔 ', o.why || 'Not quite. Try another one!', el('span', { class: 'zh' }, o.whyZh || '再試試看別的選項！'))); }

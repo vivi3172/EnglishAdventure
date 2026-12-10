@@ -65,7 +65,7 @@ const GLOBAL_RULES = [
   { test: /\bi am agree\b/, kind: 'grammar', tip: 'Say "I agree" (not "I am agree").', tipZh: '要說 I agree，不需要 am。' },
 ];
 GLOBAL_RULES.push(
-  { test: /\b(i|we|you|they) (goes|drinks|wakes|works|eats|has)\b/, kind: 'grammar', tip: 'With I / we / you / they, the verb has no -s: I go, I drink.', tipZh: '主詞是 I/we/you/they 時，動詞不加 -s：I go、I drink。' },
+  { test: /\b(i|we|you|they) (usually |always |often |sometimes |never )?(goes|drinks|wakes|works|eats|has|gets|makes|reads|watches|takes|likes|brushes)\b/, kind: 'grammar', tip: 'With I / we / you / they, the verb has no -s: I go, I drink.', tipZh: '主詞是 I/we/you/they 時，動詞不加 -s：I go、I drink。' },
   { test: /\b(he|she|it) (go|drink|wake|work|eat|have) /, kind: 'grammar', tip: 'With he / she / it, add -s: she goes, he works.', tipZh: '主詞是 he/she/it 時，動詞要加 -s。' },
 );
 const POLITE = ['please', 'could', 'can i', 'may i', 'i would like', 'would you', 'thank', 'thanks', 'excuse me', 'can you', 'could you', 'sorry'];

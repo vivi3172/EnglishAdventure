@@ -82,7 +82,7 @@ defineMission({
       const pool = el('div', { class: 'opts' });
       let k = 0;
       [...steps].sort(() => Math.random() - 0.5).forEach((s) => {
-        const btn = el('button', { class: 'opt' }, s);
+        const btn = el('button', { class: 'opt', 'data-k': steps.indexOf(s) }, s);
         btn.addEventListener('click', () => {
           if (s === steps[k]) { k++; btn.classList.add('good'); btn.disabled = true; out.append(el('li', {}, s)); c.G.sound.good(); fb.innerHTML = ''; if (k === steps.length) { c.result.ok++; setTimeout(() => done(), 600); } }
           else { c.G.sound.gentle(); fb.innerHTML = ''; fb.append(el('div', { class: 'feedback bad' }, 'Think like a user: what happens first? 想想使用者先做什麼？')); }
@@ -137,12 +137,12 @@ defineMission({
   reward: { xp: 45, coins: 25 }, card: { icon: '📝', en: 'Clear Communicator', zh: '溝通高手卡' },
   async run(c) {
     const I = c.I;
-    await c.say('rivera', "Hello, I'm Ms. Rivera from GreenLeaf Foods. We need a report page. It should be simple and fast.", '你好，我是 GreenLeaf 食品的 Rivera。我們需要一個報表頁面，要簡單又快速。');
+    await c.say('rivera', "Hello, I'm Ms. Rivera from Greenleaf Books. We need a report page. It should be simple and fast.", '你好，我是 Greenleaf 書店的 Rivera。我們需要一個報表頁面，要簡單又快速。');
     c.learn('client'); c.learn('requirement');
     await c.buddy("Hmm, that's not very clear. Ask some questions! Choose the most useful ones.", '嗯，這個需求不太清楚。問一些問題吧！選最有幫助的問法。', 'think');
     const QA = [
       { q: 'Who will use this feature?', a: 'Our store managers. About fifty people.', zh: '我們的店長，大約五十人。', note: 'Users: 50 store managers' },
-      { q: 'What information should the report show?', a: 'Daily sales for each store, and the top five products.', zh: '每家店的每日銷售額，還有前五名商品。', note: 'Data: daily sales + top 5 products' },
+      { q: 'What information should the report show?', a: 'Daily sales for each store, and the top five books.', zh: '每家店的每日銷售額，還有前五名的書。', note: 'Data: daily sales + top 5 products' },
       { q: 'Could you provide an example?', a: 'Sure. I\'ll send you our current Excel report.', zh: '好的，我會寄目前用的 Excel 報表給你。', note: 'Example: current Excel report' },
       { q: 'Does this affect the existing functionality?', a: 'No, it\'s a new page. Don\'t change the dashboard.', zh: '不會，是新頁面，不要動到儀表板。', note: 'New page — keep dashboard as is' },
       { q: 'When do you need it?', a: 'By the end of next month.', zh: '下個月底前。', note: 'Deadline: end of next month' },
@@ -216,7 +216,7 @@ defineMission({
       const box = el('div', { class: 'diff' });
       const fb = el('div', {});
       diff.forEach(([k, t, tag]) => {
-        const d = el('div', { class: k + ' pick' }, (k === 'add' ? '+ ' : '  ') + t);
+        const d = el('div', { class: k + ' pick', 'data-ok': tag ? '1' : '' }, (k === 'add' ? '+ ' : '  ') + t);
         d.addEventListener('click', () => {
           if (tag) { d.classList.add('picked'); found.add(tag); c.G.sound.good(); fb.innerHTML = ''; fb.append(el('div', { class: 'feedback good' }, tag === 'A' ? '✅ Deeply nested ifs — hard to read.  巢狀 if 太深，難以閱讀。' : '✅ If discount is missing, this line crashes.  沒有折扣時這行會出錯。')); if (found.size === 2) setTimeout(() => done(), 900); }
           else { c.G.sound.gentle(); fb.innerHTML = ''; fb.append(el('div', { class: 'feedback meh' }, 'This line looks OK. Keep looking! 這行看起來沒問題。')); }
@@ -273,7 +273,7 @@ defineMission({
       const out = el('ol', { class: 'doc' }); const fb = el('div', {}); const pool = el('div', { class: 'opts' });
       let k = 0, miss = 0;
       [...flow].sort(() => Math.random() - 0.5).forEach((s) => {
-        const btn = el('button', { class: 'opt' }, el('span', {}, s.en, c.ui.assist === 'assist' ? el('small', {}, s.zh) : null));
+        const btn = el('button', { class: 'opt', 'data-k': flow.indexOf(s) }, el('span', {}, s.en, c.ui.assist === 'assist' ? el('small', {}, s.zh) : null));
         btn.addEventListener('click', () => {
           if (s === flow[k]) { k++; btn.classList.add('good'); btn.disabled = true; out.append(el('li', {}, s.en)); c.G.sound.good(); fb.innerHTML = ''; if (k === flow.length) { c.result.total++; if (!miss) c.result.ok++; setTimeout(() => done(), 600); } }
           else { miss++; c.G.sound.gentle(); fb.innerHTML = ''; fb.append(el('div', { class: 'feedback bad' }, 'Safety first! What should we do before that? 安全第一，在那之前應該先做什麼？')); }

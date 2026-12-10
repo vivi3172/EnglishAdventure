@@ -57,6 +57,7 @@ export function makeCtx(G, mission) {
     listenDo({ who = 'buddy', en, zh, targets, item, hideText = true, wrong, onRight, skills = ['listening'], allowAny = false }) {
       const ok = typeof targets === 'function' ? targets : (id) => [].concat(targets).includes(id);
       return new Promise((resolve) => {
+        G.__listen = ok;
         let misses = 0, revealed = false;
         ui.showLine({ who, en, zh, hideText, ctx: mission.id });
         const body = ui.body();
@@ -113,7 +114,7 @@ export function makeCtx(G, mission) {
         upd();
         const fb = el('div', {});
         const coins = [[20, 'bill'], [10, 'bill'], [5, 'bill'], [1, 'bill'], [0.5, 'coin'], [0.25, 'coin']];
-        const box = el('div', { class: 'money' });
+        const box = el('div', { class: 'money', 'data-total': total });
         coins.forEach(([v, k]) => box.append(el('button', { class: k === 'coin' ? 'coin' : '', onclick: () => { paid = Math.round((paid + v) * 100) / 100; G.sound.coin(); upd(); } }, v >= 1 ? '$' + v : (v * 100) + '¢')));
         const done = el('button', { class: 'btn', onclick: () => {
           if (paid + 1e-6 < total) { fb.innerHTML = ''; fb.append(el('div', { class: 'feedback bad' }, `Not enough yet — listen to the price again. 還不夠喔，再聽一次價格。`)); G.sound.gentle(); return; }

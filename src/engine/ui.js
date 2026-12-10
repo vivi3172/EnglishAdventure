@@ -216,6 +216,8 @@ export class UI {
   // ---------- 彈窗 ----------
   openModal(build, { onClose, closable = true, wide = false } = {}) {
     this.closeWordPop();
+    // 若有另一個彈窗正在等待結果，先讓它正常收尾，避免 Promise 永遠卡住
+    if (this.onModalClose) { const prev = this.onModalClose; this.onModalClose = null; prev(false); }
     this.modalEl.classList.remove('hidden');
     this.modalBody.innerHTML = '';
     $('modal-close').classList.toggle('hidden', !closable);
