@@ -32,6 +32,17 @@ export const PHRASES = Object.fromEntries([
   P('log_in', 'log in', '登入', 'to enter your name and password to use a system', 'Users can\'t log in this morning.', '使用者今天早上無法登入。', 'Tech Company', 'A2', { alt: ['sign in'] }),
   P('waiting_for', 'wait for', '等待', 'to stay until someone or something comes', 'I\'m waiting for the API documentation.', '我在等 API 文件。', 'Tech Company', 'A2'),
   P('take_a_look', 'take a look', '看一下', 'to look at something, often to check it', 'Could you take a look at my pull request?', '可以幫我看一下我的 PR 嗎？', 'Tech Company', 'A2'),
+  // ---------- 第二章 ----------
+  P('try_on', 'try on', '試穿', 'to put on clothes to see if they fit or look good', 'Can I try on this jacket?', '我可以試穿這件夾克嗎？', 'Clothing Store', 'A2'),
+  P('check_in', 'check in', '報到；辦理入住', 'to tell the airport or hotel that you have arrived', 'I\'d like to check in, please.', '我想辦理入住。', 'Hotel / Airport', 'A2'),
+  P('get_on', 'get on', '上（車、飛機）', 'to enter a bus, train, or plane', 'We get on the train at platform 2.', '我們在第二月台上火車。', 'Train Station', 'A2', { alt: ['get off'] }),
+  P('take_off', 'take off', '脫下；（飛機）起飛', 'to remove clothes; for a plane, to leave the ground', 'Please take off your jacket. / The plane is taking off.', '請脫下外套。／飛機正在起飛。', 'Airport', 'A2'),
+  P('fill_out', 'fill out', '填寫（表格）', 'to write information in the spaces on a form', 'Please fill out this form.', '請填寫這張表格。', 'Library', 'A2', { alt: ['fill in'] }),
+  P('look_around', 'look around', '四處看看', 'to look at a place or things without buying', 'I\'m just looking around, thanks.', '我只是隨便看看，謝謝。', 'Clothing Store', 'A2'),
+  P('hang_out', 'hang out', '一起出去玩；閒晃', 'to spend relaxed time with friends', 'Do you want to hang out this weekend?', '這個週末要不要一起出去？', 'Maple Park', 'A2'),
+  P('run_late', 'be running late', '要遲到了', 'to be later than planned', 'Sorry, I\'m running a little late.', '抱歉，我會晚一點到。', 'Train Station', 'B1'),
+  P('drop_off', 'drop off', '放下；寄放', 'to leave something or someone at a place', 'Can I drop off my bags here?', '我可以把行李寄放在這裡嗎？', 'Hotel', 'B1'),
+  P('sold_out', 'sold out', '賣完了', 'all of it has been sold', 'Sorry, the croissants are sold out.', '抱歉，可頌賣完了。', 'Bakery', 'A2'),
 ].map((p) => [p.id, p]));
 
 export const PATTERNS = Object.fromEntries([
@@ -56,6 +67,17 @@ export const PATTERNS = Object.fromEntries([
   S('error_occurs_when', 'The error occurs when ...', '當⋯的時候會發生錯誤', 'describe the condition that causes a bug', [['The error occurs when the user clicks the Log in button.', '使用者點擊登入按鈕時會發生錯誤。']], 'Tech Company', 'B1'),
   S('could_we', 'Could we ...?', '我們是不是可以⋯？', 'a soft, polite way to suggest a change', [['Could we simplify this logic?', '我們能不能把這段邏輯簡化？']], 'Tech Company', 'B1'),
   S('we_should', 'We should ...', '我們應該⋯', 'give a clear suggestion', [['We should handle this exception.', '我們應該處理這個例外。']], 'Tech Company', 'B1'),
+  // ---------- 第二章 ----------
+  S('do_you_have', 'Do you have ... ?', '你們有⋯嗎？', 'ask a shop if they sell or have something', [['Do you have this in a large?', '這件有大號的嗎？'], ['Do you have any fresh bagels?', '有剛出爐的貝果嗎？']], 'Clothing Store', 'A2'),
+  S('how_do_i_get', 'How do I get to ... ?', '請問要怎麼去⋯？', 'ask for directions', [['How do I get to the museum?', '請問博物館怎麼走？'], ['How do I get to platform 2?', '請問第二月台怎麼走？']], 'Tourist Information', 'A2'),
+  S('what_time_does', 'What time does ... ?', '⋯幾點？', 'ask about the time of an event', [['What time does the train leave?', '火車幾點開？'], ['What time does breakfast start?', '早餐幾點開始？']], 'Train Station', 'A2'),
+  S('im_here_for', "I'm here for ...", '我是來⋯的', 'say the reason for your visit', [["I'm here for sightseeing.", '我是來觀光的。'], ["I'm here for a business meeting.", '我是來開會的。']], 'Immigration', 'A2'),
+  S('isnt_working', "The ... isn't working.", '⋯壞了／不能用', 'report that something is broken', [["The air conditioner isn't working.", '冷氣壞了。'], ["The Wi-Fi isn't working in my room.", '我房間的 Wi-Fi 不能用。']], 'Hotel', 'A2'),
+  S('im_going_to', "I'm going to ...", '我打算⋯（未來計畫）', 'talk about plans you have already decided', [["I'm going to visit my grandma this weekend.", '我這個週末要去看奶奶。'], ["We're going to have a picnic.", '我們要去野餐。']], 'Maple Park', 'A2'),
+  S('prepositions', 'on / next to / between / under', '位置介系詞', 'words that say where something is', [['The pie is between the bagels and the cookies.', '派在貝果和餅乾中間。'], ['The dog is under the tree.', '狗在樹下。']], 'Bakery', 'A2'),
+  S('comparatives', 'bigger / smaller / cheaper ...', '比較級', 'compare two things', [['Do you have a bigger size?', '有大一點的尺寸嗎？'], ['This one is cheaper than that one.', '這個比那個便宜。']], 'Clothing Store', 'A2'),
+  S('i_think_because', 'I think ... because ...', '我覺得⋯因為⋯', 'give an opinion and a reason', [['I think it was great because the story was exciting.', '我覺得很棒，因為故事很刺激。']], 'Library', 'B1'),
+  S('would_it_be_possible', 'Would it be possible to ... ?', '請問可以⋯嗎？（非常禮貌）', 'a very polite way to make a request', [['Would it be possible to check out late?', '請問可以晚一點退房嗎？']], 'Hotel', 'B1'),
 ].map((p) => [p.id, p]));
 
 export function item(id) {

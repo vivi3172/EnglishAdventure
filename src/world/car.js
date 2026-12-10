@@ -14,6 +14,8 @@ export const CAR_DECOR = {
   flag: { en: 'little flag', zh: '小旗子', icon: '🚩', price: 15 },
   stickers: { en: 'star stickers', zh: '星星貼紙', icon: '⭐', price: 15 },
   antenna: { en: 'buddy antenna', zh: '機器人天線', icon: '📡', price: 20 },
+  surfboard: { en: 'surfboard', zh: '衝浪板', icon: '🏄', price: 35 },
+  travel_stickers: { en: 'travel stickers', zh: '旅行貼紙', icon: '🌍', price: 20 },
 };
 
 export function buildCar() {
@@ -62,6 +64,10 @@ export function buildCar() {
   for (const sx of [-1, 1]) { const m = mesh(new THREE.ExtrudeGeometry(star, { depth: 0.02, bevelEnabled: false }), paperMat('#ff8a65'), { cast: false }); m.rotation.y = sx * Math.PI / 2; m.position.set(sx * 0.71, 0.62, 0.4); st.add(m); }
   decor.stickers = st;
   const ant = new THREE.Group(); ant.add(cyl(0.02, 0.02, 0.5, '#888', 0.3, 1.47, -0.5, 5)); ant.add(sphere(0.09, '#7ff0ff', 0.3, 2.0, -0.5)); decor.antenna = ant;
+  const sb = new THREE.Group(); const board = mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.2, 12), paperMat('#7fd1c8')); board.scale.set(1, 1, 0.2); board.rotation.x = Math.PI / 2; board.position.set(0, 1.55, -0.1); sb.add(board); sb.add(box(0.06, 0.05, 2.0, '#ff8a65', 0, 1.6, -0.1)); decor.surfboard = sb;
+  const ts = new THREE.Group();
+  [['#4f9fcf', 0.5], ['#e5574c', -0.2], ['#4caf7a', 0.9]].forEach(([c, z], i) => { for (const sx of [-1, 1]) { const d = cyl(0.13, 0.13, 0.02, c, 0, 0, 0, 14); d.rotation.z = Math.PI / 2; d.position.set(sx * 0.71, 0.55 + (i % 2) * 0.12, -0.6 + z * 0.4); ts.add(d); } });
+  decor.travel_stickers = ts;
   for (const d of Object.values(decor)) { d.visible = false; car.add(d); }
   car.userData = { body, wheels, decor, paint };
   return car;
@@ -70,6 +76,8 @@ export function buildCar() {
 export function applyCarLook(car, carDecor) {
   car.userData.paint.color.set(CAR_COLORS[carDecor.color]?.hex || '#ffc93c');
   for (const [k, obj] of Object.entries(car.userData.decor)) obj.visible = carDecor.on.includes(k);
+  // 車頂行李箱和衝浪板同時裝時，衝浪板疊在行李箱上
+  const sb = car.userData.decor.surfboard; if (sb) sb.position.y = carDecor.on.includes('roofbox') ? 0.42 : 0;
 }
 
 // English Buddy：白色圓潤的 3D 機器人（漂浮跟隨玩家）

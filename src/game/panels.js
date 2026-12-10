@@ -12,6 +12,7 @@ import { CAR_COLORS, CAR_DECOR } from '../world/car.js';
 import { shuffle } from '../learn/matcher.js';
 import { respond } from '../learn/activities.js';
 import { today } from '../engine/save.js';
+import * as Events from './events.js';
 
 export const SCENES = {
   home: { en: 'My Home', zh: '我的小屋', icon: '🏠', place: 'home' },
@@ -19,9 +20,26 @@ export const SCENES = {
   market: { en: 'FreshMart', zh: '鮮選超市', icon: '🛒', place: 'market' },
   restaurant: { en: 'Sunny Table', zh: '陽光餐桌', icon: '🍝', place: 'restaurant' },
   office: { en: 'Bytewood Tech', zh: '樹位科技', icon: '💻', place: 'tech' },
+  bakery: { en: 'Golden Crust Bakery', zh: '金色麵包坊', icon: '🥐', place: 'bakery' },
+  clothing: { en: 'Thread & Co.', zh: '線與布服飾店', icon: '👕', place: 'clothing' },
+  library: { en: 'Maple Library', zh: '楓葉圖書館', icon: '📚', place: 'library' },
+  park: { en: 'Maple Park', zh: '楓葉公園', icon: '🌳', place: 'park' },
+  station: { en: 'Maple Station', zh: '楓葉火車站', icon: '🚆', place: 'station' },
+  airport: { en: 'Maple Airport', zh: '楓葉機場', icon: '✈️', place: 'airport', travel: true },
+  arrival: { en: 'Harbor City Airport', zh: '港灣市機場入境', icon: '🛂', place: 'arrival', travel: true },
+  hotel: { en: 'Harbor Inn', zh: '港灣旅館', icon: '🏨', place: 'hotel', travel: true },
+  info: { en: 'Tourist Information', zh: '旅遊服務中心', icon: 'ℹ️', place: 'info', travel: true },
 };
+export const CHAPTER1 = ['home', 'cafe', 'market', 'restaurant', 'office'];
+export const TOWN_SCENES = Object.keys(SCENES).filter((s) => !SCENES[s].travel);
 export const missionsOf = (scene) => Object.values(MISSIONS).filter((m) => m.scene === scene).sort((a, b) => a.order - b.order);
-export const STORY = ['good_morning', 'iced_latte', 'breakfast_list', 'put_away', 'cafe_menu', 'olivers_request', 'chef_mode', 'standup', 'dinner_customer', 'my_routine', 'barista_helper', 'quantities', 'bug_report', 'server_mode', 'requirements', 'special_order', 'code_review', 'deployment'];
+// 故事主線：先熟悉小鎮生活，完成 6 個任務後買車票去機場，飛到港灣市，再回到小鎮與職場
+export const STORY = ['good_morning', 'iced_latte', 'breakfast_list', 'put_away', 'cafe_menu', 'fresh_bread', 'olivers_request', 'rainy_day', 'picnic', 'library_card',
+  'station_info', 'train_ticket', 'airport_checkin', 'security_gate', 'immigration', 'baggage_claim', 'hotel_checkin', 'city_directions',
+  'chef_mode', 'standup', 'dinner_customer', 'my_routine', 'cake_order', 'right_size', 'lost_dog', 'find_a_book', 'room_problem', 'book_a_tour', 'postcard',
+  'barista_helper', 'quantities', 'bakery_helper', 'weekend_plans', 'bug_report', 'server_mode', 'requirements', 'special_order',
+  'exchange', 'book_club', 'platform_change', 'flight_delay', 'lost_bag', 'hotel_checkout', 'code_review', 'deployment'];
+export const TRAVEL_LIST = ['station_info', 'train_ticket', 'airport_checkin', 'security_gate', 'immigration', 'baggage_claim', 'hotel_checkin', 'city_directions', 'room_problem', 'book_a_tour', 'postcard', 'platform_change', 'flight_delay', 'lost_bag', 'hotel_checkout'];
 export const CAREER = ['standup', 'bug_report', 'requirements', 'code_review', 'deployment'];
 const done = (S, id) => !!S.missions[id]?.done;
 const zhOn = (G) => G.ui.assist === 'assist';
@@ -39,7 +57,13 @@ export const ACHIEVEMENTS = [
   { id: 'confident_speaker', icon: '🗣️', en: 'Confident Speaker', zh: '完成 20 次口說或回答練習', test: (S) => (S.speakCount || 0) >= 20 },
   { id: 'listening_master', icon: '👂', en: 'Listening Master', zh: '成功完成 30 次聽力操作', test: (S) => (S.skills.listening?.ok || 0) >= 30 },
   { id: 'vocab_collector', icon: '🔤', en: 'Vocabulary Collector', zh: '收藏 50 個英文單字', test: () => SRS.stats().words >= 50 },
-  { id: 'english_explorer', icon: '🧭', en: 'English Explorer', zh: '探索全部五個室內場景', test: (S) => Object.keys(SCENES).every((s) => S.interiorsSeen.includes(s)) },
+  { id: 'english_explorer', icon: '🧭', en: 'English Explorer', zh: '探索小鎮全部十個場景', test: (S) => TOWN_SCENES.every((s) => S.interiorsSeen.includes(s)) },
+  { id: 'world_traveler', icon: '🌍', en: 'World Traveler', zh: '飛到港灣市並完成問路任務', test: (S) => done(S, 'security_gate') && done(S, 'city_directions') },
+  { id: 'bread_lover', icon: '🥐', en: 'Bakery Regular', zh: '完成麵包店全部任務', test: (S) => missionsOf('bakery').every((m) => done(S, m.id)) },
+  { id: 'bookworm', icon: '📚', en: 'Bookworm', zh: '完成圖書館全部任務', test: (S) => missionsOf('library').every((m) => done(S, m.id)) },
+  { id: 'good_neighbor', icon: '🐶', en: 'Good Neighbor', zh: '在公園幫 Kate 找到狗並和 Sam 約好週末', test: (S) => done(S, 'lost_dog') && done(S, 'weekend_plans') },
+  { id: 'problem_solver', icon: '🛠️', en: 'Problem Solver', zh: '處理三種突發狀況（退換貨、行李遺失、房間問題…）', test: (S) => ['exchange', 'lost_bag', 'room_problem', 'flight_delay', 'platform_change', 'hotel_checkout'].filter((x) => done(S, x)).length >= 3 },
+  { id: 'life_events', icon: '🌦️', en: 'Life in Town', zh: '完成 5 個小鎮生活事件', test: (S) => (S.eventsDone || []).length >= 5 },
   { id: 'daily_adventurer', icon: '📅', en: 'Daily Adventurer', zh: '完成一次每日冒險', test: (S) => Object.values(S.log).some((d) => d.dailyDone) },
 ];
 export function checkAchievements(G) {
@@ -279,7 +303,7 @@ export function dailyPlan(G) {
   const len = S.settings.dailyLength;
   if (S.daily?.date === today() && S.daily.len === len) return S.daily;
   const sceneWords = (sid) => (G.sceneWords?.(sid) || []);
-  const scenes = Object.keys(SCENES).filter((s) => s !== 'office' || S.level !== 'A1' || done(S, 'standup'));
+  const scenes = Object.keys(SCENES).filter((s) => (s !== 'office' || S.level !== 'A1' || done(S, 'standup')) && !G.travelLock?.(SCENES[s].place));
   const explore = scenes.map((s) => [s, sceneWords(s).filter((w) => !(S.discovered[s] || []).includes(w)).length]).sort((a, b) => b[1] - a[1])[0]?.[0] || 'home';
   const next = STORY.find((id) => !done(S, id)) || SRS.pickWeak(STORY, 1)[0];
   S.daily = { date: today(), len, warmN: len <= 10 ? 4 : len >= 25 ? 8 : 6, explore, exploreN: len <= 10 ? 3 : len >= 25 ? 8 : 5, mission: next, warm: false, review: false };
@@ -301,6 +325,7 @@ export function openToday(G) {
     const step = (n, min, icon, en, zh, isDone, action) => el('div', { class: 'plan-step' + (isDone ? ' done' : '') },
       el('div', { class: 'ico' }, isDone ? '✅' : icon), el('div', { class: 'grow' }, el('b', {}, `${n}. ${en}`), el('small', { class: 'zh' }, ` ${min} · ${zh}`)), action);
     b.append(el('h2', {}, '📅 Daily Adventure'), el('p', { class: 'sub' }, `Good ${G.partOfDay()}, ${S.nickname || 'friend'}! 今天的英文冒險（約 ${D.len} 分鐘，沒有時間限制，想停就停）`),
+      todayBox(G),
       step(1, '~3 min', '🔁', `Warm-up: review ${D.warmN} things`, '暖身：複習之前學過的內容', D.warm,
         el('button', { class: 'btn', disabled: D.warm, onclick: async () => { G.ui.closeModal(); const ids = reviewPool(D.warmN); if (!ids.length) { D.warm = true; G.ui.toast('Nothing to review yet — go explore! 還沒有可複習的內容，先去探索吧！'); G.save(); openToday(G); return; } const r = await reviewQuiz(G, ids); if (r) D.warm = true; G.save(); openToday(G); } }, D.warm ? 'Done' : 'Start')),
       step(2, '~5 min', '🔍', `Explore: find ${D.exploreN} new things at ${sc.en} (${Math.min(foundN, D.exploreN)}/${D.exploreN})`, `探索：在${sc.zh}點擊物品認識 ${D.exploreN} 個新東西`, exploreDone,
@@ -313,6 +338,31 @@ export function openToday(G) {
     b.append(el('h3', {}, '🎮 Play modes 遊戲模式'), modeGrid(G));
     b.append(el('div', { class: 'setting-row' }, el('span', {}, 'Session length 每日長度'), segEl(G, [[10, '10 min'], [15, '15 min'], [25, '25 min']], () => S.settings.dailyLength, (v) => { S.settings.dailyLength = v; S.daily = null; G.save(); G.ui.closeModal(); openToday(G); })));
   }, { wide: true });
+}
+// 今天的天氣、季節與生活事件
+const WEATHER_EN = { sunny: ["It's sunny today.", '今天是晴天。', '☀️'], cloudy: ["It's cloudy today.", '今天多雲。', '☁️'], rain: ["It's raining. Take an umbrella!", '下雨了，帶把傘！', '🌧️'], snow: ["It's snowing! Wear something warm.", '下雪了！穿暖一點。', '🌨️'] };
+const SEASON_EN = { spring: ['spring', '春天', '🌸'], summer: ['summer', '夏天', '🌞'], autumn: ['autumn (fall)', '秋天', '🍂'], winter: ['winter', '冬天', '❄️'] };
+function todayBox(G) {
+  const box = el('div', { class: 'event-box' });
+  const draw = () => {
+    box.innerHTML = '';
+    const w = G.weatherNow?.() || 'sunny', se = G.seasonNow?.() || 'summer';
+    const W = WEATHER_EN[w], SE = SEASON_EN[se];
+    box.append(el('div', { class: 'weather-line' }, `${SE[2]} It's ${SE[0]}. ${W[2]} ${W[0]}`, Z(G, `現在是${SE[1]}。${W[1]}`),
+      el('button', { class: 'mini-btn', 'aria-label': 'Listen', onclick: () => Speech.speak(`It's ${SE[0]}. ${W[0]}`, { who: 'buddy' }) }, '🔊')));
+    const r = Events.todaysEvent(G);
+    if (!r) return;
+    const { ev, ctx, done: evDone } = r;
+    const m = MISSIONS[ev.mission];
+    box.append(el('div', { class: 'plan-step event' + (evDone ? ' done' : '') },
+      el('div', { class: 'ico' }, evDone ? '✅' : ev.icon),
+      el('div', { class: 'grow' }, el('b', {}, '🌟 Today in town: ' + Events.eventText(ev, ctx)), Z(G, ev.zh), el('div', { class: 'sub' }, `💬 "${ev.phrase}" · ${m.title.en} · +20 XP +15 🪙`)),
+      el('div', { class: 'row-actions' },
+        evDone ? el('span', { class: 'sub' }, 'Done 完成') : el('button', { class: 'btn', onclick: () => { G.ui.closeModal(); G.goToMission(ev.mission); } }, 'Go 🚗'),
+        evDone ? null : el('button', { class: 'btn ghost', title: 'Another event 換一個', onclick: () => { Events.reroll(G); G.save(); draw(); } }, '🔄'))));
+  };
+  draw();
+  return box;
 }
 export function daySummary(G) {
   const S = G.state, L = dayLog();
@@ -338,6 +388,7 @@ export const MODES = [
   { id: 'story', icon: '📖', en: 'Story Mode', zh: '故事模式：依主線任務前進' },
   { id: 'free', icon: '🧭', en: 'Free Exploration', zh: '自由探索：自由去任何地方、重玩任務' },
   { id: 'career', icon: '💼', en: 'Career Mode', zh: '職場模式：專注職場與軟體工程英文' },
+  { id: 'travel', icon: '✈️', en: 'Travel Mode', zh: '旅行模式：專注交通、機場、飯店與旅遊英文' },
   { id: 'conversation', icon: '💬', en: 'Conversation Mode', zh: '對話模式：選一位居民和主題聊天' },
   { id: 'review', icon: '🔁', en: 'Review Mode', zh: '複習模式：用互動練習複習已學內容' },
   { id: 'relax', icon: '🌿', en: 'Relax Mode', zh: '療癒模式：不出任務，單純逛小鎮' },
@@ -408,7 +459,7 @@ export function openMap(G) {
     for (const p of PLACES) {
       const seen = S.revealed.includes(p.id);
       const ok = !!p.interior || p.open;
-      const pin = el('button', { class: 'pill-btn', style: `position:absolute;left:${P(p.x)}%;top:${P(p.z)}%;transform:translate(-50%,-50%);font-size:12px;padding:4px 8px;${ok ? '' : 'opacity:.7'}`, onclick: () => { G.ui.closeModal(); G.goTo(p.id); } },
+      const pin = el('button', { class: 'pill-btn', style: `position:absolute;left:${P(p.x)}%;top:${P(p.z)}%;right:auto;white-space:nowrap;transform:translate(-50%,-50%);font-size:12px;padding:4px 8px;z-index:1;${ok ? '' : 'opacity:.7'}`, onclick: () => { G.ui.closeModal(); G.goTo(p.id); } },
         p.icon + ' ' + (seen ? p.en : '???'));
       map.append(pin);
     }
@@ -417,10 +468,20 @@ export function openMap(G) {
     b.append(map);
     const list = el('div', { style: 'margin-top:10px' });
     for (const p of PLACES) {
-      const cnt = p.interior ? missionsOf(p.interior).filter((m) => done(S, m.id)).length + '/' + missionsOf(p.interior).length + ' missions' : p.later ? 'Opening in Chapter 2 第二章開放' : 'Outdoor 戶外';
+      const cnt = p.interior ? missionsOf(p.interior).filter((m) => done(S, m.id)).length + '/' + missionsOf(p.interior).length + ' missions' : p.later ? 'Opening soon 即將開放' : 'Outdoor 戶外';
       list.append(el('div', { class: 'list-row' }, el('span', {}, p.icon + ' ' + p.en, el('small', { class: 'zh' }, ' ' + p.zh), el('div', { class: 'sub' }, cnt)), el('button', { class: 'btn', onclick: () => { G.ui.closeModal(); G.goTo(p.id); } }, 'Go 🚗')));
     }
     b.append(list);
+    // 國際旅行（火車 → 機場 → 港灣市）
+    b.append(el('h3', {}, '✈️ Travel World 國際旅行'), el('p', { class: 'sub' }, 'Take the train from Maple Station to the airport, then fly to Harbor City. 從火車站搭車到機場，再飛往港灣市。'));
+    const tl = el('div', {});
+    for (const sid of Object.keys(SCENES).filter((k) => SCENES[k].travel)) {
+      const sc = SCENES[sid], lock = G.travelLock?.(sc.place);
+      const ms = missionsOf(sid);
+      tl.append(el('div', { class: 'list-row' + (lock ? ' locked' : '') }, el('span', {}, sc.icon + ' ' + sc.en, el('small', { class: 'zh' }, ' ' + sc.zh), el('div', { class: 'sub' }, lock ? '🔒 ' + lock.en + ' ' + lock.zh : ms.filter((m) => done(S, m.id)).length + '/' + ms.length + ' missions')),
+        el('button', { class: 'btn' + (lock ? ' ghost' : ''), onclick: () => { G.ui.closeModal(); G.goTo(sc.place); } }, lock ? '🔒' : 'Go ✈️')));
+    }
+    b.append(tl);
   }, { wide: true });
 }
 
@@ -473,7 +534,8 @@ export function openSettings(G) {
       el('div', { class: 'setting-row' }, el('span', {}, '✍️ Default answer style 預設作答'), segEl(G, [['auto', 'Auto'], ['choose', 'Choose'], ['build', 'Build'], ['type', 'Type'], ['speak', 'Speak']], () => st.input, set('input'))),
       el('h3', {}, '🌤️ World 世界'),
       el('div', { class: 'setting-row' }, el('span', {}, '🕰️ Time of day 時間'), segEl(G, [['auto', 'Real time'], ['morning', 'Morning'], ['day', 'Day'], ['evening', 'Evening'], ['night', 'Night']], () => st.timeMode, set('timeMode'))),
-      el('div', { class: 'setting-row' }, el('span', {}, '🌧️ Weather 天氣'), segEl(G, [['auto', 'Auto'], ['sunny', 'Sunny'], ['rain', 'Rain']], () => st.weather || 'auto', set('weather'))),
+      el('div', { class: 'setting-row' }, el('span', {}, '🌧️ Weather 天氣'), segEl(G, [['auto', 'Auto'], ['sunny', 'Sunny'], ['cloudy', 'Cloudy'], ['rain', 'Rain/Snow']], () => st.weather || 'auto', set('weather'))),
+      el('div', { class: 'setting-row' }, el('span', {}, '🍂 Season 季節'), segEl(G, [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['winter', 'Winter']], () => st.season || 'auto', set('season'))),
       el('div', { class: 'setting-row' }, el('span', {}, '✨ Reduce motion 減少動畫'), segEl(G, [[false, 'Off'], [true, 'On']], () => st.reduceMotion, set('reduceMotion'))),
       el('h3', {}, '🔒 Privacy 隱私'),
       el('p', { class: 'sub' }, 'Your progress is saved only in this browser (localStorage). No account, no real name, no cloud. Speech recognition uses your browser\'s built-in service when you tap 🎤 — on some browsers (e.g. Chrome) the audio may be processed by the browser vendor\'s servers. 進度只存在這個瀏覽器，不需要帳號，也不會上傳。只有在你按下 🎤 時才會使用瀏覽器內建的語音辨識；部分瀏覽器（例如 Chrome）可能由瀏覽器廠商的伺服器處理語音。'),

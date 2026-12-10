@@ -58,6 +58,33 @@ npm run test:content # 檢查教材資料與答案判斷
 日夜與下雨（依真實時間，也可在設定中固定）、小屋裝飾商店、小黃車車庫、XP／金幣／收藏卡／印章／成就、
 遊戲模式（故事、自由探索、職場、對話、複習、療癒）。
 
+## 第二階段內容
+
+**新場景（9 個，共 27 項新任務；全遊戲 14 個場景、45 項任務）**
+
+| 場景 | 任務 |
+| --- | --- |
+| 🥐 Golden Crust Bakery | Fresh Bread（看麵包櫃點麵包）、Birthday Cake（訂蛋糕：口味、尺寸、寫字、取貨時間）、Bakery Helper（聽指令擺放，介系詞） |
+| 👕 Thread & Co. | Rainy Day（買雨傘）、The Right Size（尺寸、試穿）、Exchange（換貨、收據，B1） |
+| 📚 Maple Library | Library Card（辦借書證）、Find a Book（分類號找書）、Book Club（表達意見，B1） |
+| 🌳 Willow Park | Picnic、Lost Dog（聽外觀描述找狗）、Weekend Plans（be going to／未來計畫） |
+| 🚉 Town Station | Station Info（讀時刻表）、Train Ticket（買票、月台）、Platform Change（月台變更廣播，B1） |
+| ✈️ Skyline Airport | Check-in、Security、Flight Delay（B1） |
+| 🛂 Harbor City Arrivals | Immigration、Baggage Claim、Lost Bag（B1） |
+| 🏨 Harbor Hotel | Check-in（Wi-Fi 密碼）、Room Problem（B1）、Check-out（B1） |
+| 🗺️ Tourist Info | City Directions、Book a Tour（B1）、Postcard（寫明信片） |
+
+**海外旅行**：完成小鎮 6 項任務並買到火車票後，可搭火車前往機場、搭飛機到 Harbor City。
+旅途以紙雕旅程動畫呈現，在旅行地可用「出口」選單移動或搭車回小鎮；地圖新增「Travel World」區並顯示解鎖條件。
+
+**動態生活事件**：13 種每日事件（下雨買傘、冰箱沒牛奶、朋友邀晚餐、火車即將出發、臨時會議、客戶回報 bug、
+季節限定飲料、生日蛋糕、飯店冷氣壞了、走失的狗、遺失行李、圖書到期、新襯衫），每天一個，可換一個；完成事件有額外獎勵。
+
+**時間、天氣與季節**：晴、陰、雨、雪（冬天下雪）；春天粉色樹、秋天橘紅樹葉、冬天霜白；天氣會帶入英文句子。
+設定中可固定天氣與季節，或依真實日期自動變化。
+
+**其他**：8 位新 NPC、旅行模式、7 個新成就、4 件小屋裝飾（懶骨頭、世界地圖、雪花球、望遠鏡）與 2 件車子裝飾（衝浪板、旅行貼紙）。
+
 ## 程式架構
 
 ```
@@ -65,9 +92,10 @@ src/
   main.js              場景、移動、鏡頭、室內進出、開場、HUD
   engine/              紙雕材質、立體書展開、音效、語音、存檔、UI 元件
   world/               小鎮、建築、小黃車、人物 SVG
-  interiors/           五個室內場景（娃娃屋剖面，可點擊物品）
+  interiors/           14 個室內／戶外場景（娃娃屋剖面，可點擊物品）
   learn/               單字、片語句型、SRS、答案判斷、能力紀錄、練習元件
   missions/            任務腳本（每個場景 3～5 個）
+  game/events.js       每日生活事件
   game/panels.js       手帳、每日冒險、地圖、設定、商店、任務總結
 scripts/check-content.mjs  教材檢查
 ```
@@ -86,5 +114,5 @@ scripts/check-content.mjs  教材檢查
 - 語音辨識結果只作為參考，不是發音評分。
 - 沒有外部 AI 服務，對話是預先設計的多分支腳本；自由回答以關鍵意思與常見文法規則判斷。
   若之後要加入 AI 自由對話，需要額外的 API 服務與金鑰（會產生費用），並需要後端保管金鑰。
-- 第二章場景（圖書館、郵局、麵包店、服飾店、火車站）目前只有外觀與鎮民，尚未開放室內任務。
+- 郵局目前只有外觀；Harbor City 以室內場景與旅程動畫呈現，還沒有可開車探索的 3D 城市。
 - 遊戲內的程度與能力樹僅供學習參考，並非正式的 CEFR 認證。

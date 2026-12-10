@@ -68,6 +68,26 @@ function awning(w, depth, colors = ['#e5574c', '#fff6e6'], stripes = 8) {
   return g;
 }
 
+// 樹葉材質：每棵樹自己一份，季節變化時可以單獨改色（記住原本的顏色）
+export const LEAF_MATS = [];
+function leafMats(color, edge) {
+  const ms = layerMats(color, edge).map((m) => { const k = m.clone(); k.userData.base = m.color.clone(); LEAF_MATS.push(k); return k; });
+  return ms;
+}
+const SEASON_TINT = {
+  spring: [['#f6b7c8', 0.28], null],
+  summer: [null, null],
+  autumn: [['#e3933a', 0.62], ['#c9643a', 0.5]],
+  winter: [['#eef3f6', 0.62], ['#dfe9ee', 0.55]],
+};
+export function setLeafSeason(season) {
+  const T = SEASON_TINT[season] || SEASON_TINT.summer;
+  LEAF_MATS.forEach((m, i) => {
+    const t = T[i % 3 === 0 ? 1 : 0] || T[0];
+    m.color.copy(m.userData.base);
+    if (t) m.color.lerp(new THREE.Color(t[0]), t[1]);
+  });
+}
 export function tree(seed = 1, scale = 1, color) {
   const g = new THREE.Group();
   const greens = ['#7fb860', '#8fc26a', '#6fa659', '#9ccc73', '#78b06a'];
@@ -76,7 +96,7 @@ export function tree(seed = 1, scale = 1, color) {
   // 樹冠：幾片紙層
   for (let i = 0; i < 3; i++) {
     const r = (1.5 - i * 0.35) * scale;
-    const layer = extrude(blobShape(r, 10, 0.25, seed * 3 + i), 0.35 * scale, layerMats(i % 2 ? c : new THREE.Color(c).offsetHSL(0, 0, 0.06).getStyle()));
+    const layer = extrude(blobShape(r, 10, 0.25, seed * 3 + i), 0.35 * scale, leafMats(i % 2 ? c : new THREE.Color(c).offsetHSL(0, 0, 0.06).getStyle()));
     layer.rotation.x = -Math.PI / 2;
     layer.position.y = (1.5 + i * 0.75) * scale;
     g.add(layer);
@@ -88,7 +108,7 @@ export function tree(seed = 1, scale = 1, color) {
     sh.quadraticCurveTo(-1.6 * scale, 3.2 * scale, 0, 4.0 * scale);
     sh.quadraticCurveTo(1.6 * scale, 3.2 * scale, 1.3 * scale, 1.4 * scale);
     sh.closePath();
-    const m = extrude(sh, 0.06, layerMats(c, 0.2));
+    const m = extrude(sh, 0.06, leafMats(c, 0.2));
     m.rotation.y = a; m.position.set(Math.sin(a) * -0.03, 0, Math.cos(a) * -0.03);
     g.add(m);
   }

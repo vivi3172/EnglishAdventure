@@ -291,3 +291,25 @@ body.reduce-motion *, body.reduce-motion *::before { animation-duration: .01ms !
   .talk-bubble { max-height: 64vh; }
   .talk-avatar { width: 60px; height: 72px; }
 }
+
+/* ---------- 旅程動畫 Journey ---------- */
+.journey { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(60, 40, 20, .45); animation: fadeIn .3s ease; padding: 12px; }
+.journey.out { opacity: 0; transition: opacity .3s; }
+.journey-card { background: #fffaf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='1' cy='1' r='.8' fill='%23e8dcc4'/%3E%3C/svg%3E"); border: 3px solid #e8dcc4; border-radius: 22px; padding: 18px 22px; width: min(640px, 100%); box-shadow: 0 14px 40px rgba(0,0,0,.25); text-align: center; }
+.journey-route { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.journey-stop { display: flex; flex-direction: column; align-items: center; min-width: 72px; opacity: .35; transform: scale(.9); transition: all .4s; }
+.journey-stop b { font-size: 34px; }
+.journey-stop small { font-size: 12px; color: #7a644f; }
+.journey-stop.on { opacity: 1; transform: scale(1.05); }
+.journey-dash { color: #c8925a; letter-spacing: 2px; }
+.journey-line { font-size: 18px; font-weight: 700; min-height: 48px; color: #3a2a20; }
+.journey-line small { display: block; font-weight: 500; color: #7a644f; }
+.list-row.locked, .opt.locked { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .journey-stop { transition: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* 今日天氣與生活事件 */
+.event-box { margin: 6px 0 10px; }
+.weather-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; color: #4a4036; margin-bottom: 6px; }
+.plan-step.event { background: #fff6dc; border: 2px dashed #f2b134; }
+.plan-step.event .row-actions { display: flex; gap: 6px; align-items: center; }

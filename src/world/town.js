@@ -18,12 +18,12 @@ export const PLACES = [
   { id: 'market', build: B.buildMarket, x: 26, z: 20, yaw: Math.PI, en: 'FreshMart Supermarket', zh: '鮮選超市', icon: '🛒', interior: 'market', word: 'supermarket' },
   { id: 'restaurant', build: B.buildRestaurant, x: 18, z: 53, yaw: Math.PI, en: 'Sunny Table Restaurant', zh: '陽光餐桌餐廳', icon: '🍝', interior: 'restaurant', word: 'restaurant' },
   { id: 'tech', build: B.buildTech, x: 30, z: -21, yaw: 0, en: 'Bytewood Tech', zh: '樹位科技公司', icon: '💻', interior: 'office', word: 'office' },
-  { id: 'library', build: B.buildLibrary, x: -11, z: -20, yaw: 0, en: 'Library', zh: '圖書館', icon: '📚', word: 'library', later: true },
+  { id: 'library', build: B.buildLibrary, x: -11, z: -20, yaw: 0, en: 'Maple Library', zh: '楓葉圖書館', icon: '📚', interior: 'library', word: 'library' },
   { id: 'post', build: B.buildPostOffice, x: 10, z: -20, yaw: 0, en: 'Post Office', zh: '郵局', icon: '📮', word: 'post_office', later: true },
-  { id: 'bakery', build: B.buildBakery, x: -36, z: 19, yaw: Math.PI, en: 'Bakery', zh: '麵包店', icon: '🥐', word: 'bakery', later: true },
-  { id: 'clothing', build: B.buildClothing, x: 37, z: 53, yaw: Math.PI, en: 'Clothing Store', zh: '服飾店', icon: '👕', word: 'clothing_store', later: true },
-  { id: 'station', build: B.buildStation, x: -24, z: -52, yaw: 0, en: 'Train Station', zh: '火車站', icon: '🚉', word: 'train_station', later: true },
-  { id: 'park', build: B.buildPark, x: -25, z: 54, yaw: 0, en: 'Maple Park', zh: '楓葉公園', icon: '🌳', word: 'park', open: true },
+  { id: 'bakery', build: B.buildBakery, x: -36, z: 19, yaw: Math.PI, en: 'Golden Crust Bakery', zh: '金色麵包坊', icon: '🥐', interior: 'bakery', word: 'bakery' },
+  { id: 'clothing', build: B.buildClothing, x: 37, z: 53, yaw: Math.PI, en: 'Thread & Co.', zh: '線與布服飾店', icon: '👕', interior: 'clothing', word: 'clothing_store' },
+  { id: 'station', build: B.buildStation, x: -24, z: -52, yaw: 0, en: 'Maple Station', zh: '楓葉火車站', icon: '🚉', interior: 'station', word: 'train_station' },
+  { id: 'park', build: B.buildPark, x: -25, z: 54, yaw: 0, en: 'Maple Park', zh: '楓葉公園', icon: '🌳', interior: 'park', word: 'park', open: true },
 ];
 
 export class Town {
@@ -49,6 +49,7 @@ export class Town {
     this.buildTraffic();
     this.buildClouds();
     this.buildRain();
+    this.buildSnow();
     this.buildGraph();
   }
 
@@ -162,7 +163,11 @@ export class Town {
       const plate = new THREE.Group();
       plate.add(box(w, GROUND_Y - ROAD_Y, d, '#e9dcc3', 0, 0, 0, { round: 0.12 }));
       const grassColor = ['#a8d08d', '#b3d896', '#9fca85'][i % 3];
-      plate.add(box(w - 2.4, 0.04, d - 2.4, grassColor, 0, GROUND_Y - ROAD_Y, 0));
+      const grass = box(w - 2.4, 0.04, d - 2.4, grassColor, 0, GROUND_Y - ROAD_Y, 0);
+      grass.material = (Array.isArray(grass.material) ? grass.material : [grass.material]).map((m) => { const k = m.clone(); k.userData.base = m.color.clone(); return k; });
+      if (grass.material.length === 1) grass.material = grass.material[0];
+      (this.grass ||= []).push(grass);
+      plate.add(grass);
       plate.position.set(cx, ROAD_Y, cz);
       ground.add(plate);
       this.intro.push({ obj: plate, delay: 0.3 + i * 0.04, kind: 'rise', dur: 0.6 });
@@ -388,6 +393,28 @@ export class Town {
     this.scene.add(this.rain);
   }
 
+  // ---------- 雪（冬天的降水） ----------
+  buildSnow() {
+    const N = 900;
+    this.snowData = [];
+    for (let i = 0; i < N; i++) this.snowData.push({ x: (Math.random() * 2 - 1) * 45, y: Math.random() * 28, z: (Math.random() * 2 - 1) * 45, v: 2.2 + Math.random() * 1.6, p: Math.random() * 6 });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    const g = cv.getContext('2d'); const grd = g.createRadialGradient(16, 16, 2, 16, 16, 15); grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = grd; g.beginPath(); g.arc(16, 16, 15, 0, Math.PI * 2); g.fill();
+    this.snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.85, map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0.95, depthWrite: false }));
+    this.snow.frustumCulled = false;
+    this.snow.visible = false;
+    this.scene.add(this.snow);
+  }
+  // 季節：樹葉顏色、草地（冬天變淡、像薄雪）
+  setSeason(season) {
+    if (this.season === season) return;
+    this.season = season;
+    B.setLeafSeason(season);
+    const tint = { spring: ['#c8e6a0', 0.25], summer: null, autumn: ['#d9c27a', 0.45], winter: ['#f4f7f8', 0.72] }[season];
+    for (const g of this.grass || []) for (const m of [].concat(g.material)) { m.color.copy(m.userData.base); if (tint) m.color.lerp(new THREE.Color(tint[0]), tint[1]); }
+  }
+
   // ---------- 道路網（自動導航用） ----------
   buildGraph() {
     this.nodes = [];
@@ -503,7 +530,10 @@ export class Town {
     lights.sun.intensity = sunI;
     lights.sun.color.copy(sunCol);
     setNightGlow(Math.max(night, rain ? 0.35 : 0));
-    this.rain.visible = rain;
+    const snowing = rain && (this.season === 'winter' || !!lights.snow);
+    this.rain.visible = rain && !snowing;
+    if (this.snow) this.snow.visible = snowing;
+    if (lights.cloudy && !rain) { col.lerp(new THREE.Color('#aab4bd'), 0.4); scene.background = col; if (scene.fog) scene.fog.color = col; lights.sun.intensity *= 0.6; }
     this.night = night;
     return { night };
   }
@@ -543,6 +573,17 @@ export class Town {
       c.obj.rotation.y = Math.atan2(dx, dz);
       // 不要撞到玩家
       if (opts.avoid && c.obj.position.distanceTo(opts.avoid) < 4) c.t -= (c.speed * dt) / len;
+    }
+    // 雪：慢慢飄落、左右搖擺
+    if (this.snow?.visible && camera) {
+      const p = this.snow.geometry.attributes.position.array;
+      const cx = opts.center?.x ?? 0, cz = opts.center?.z ?? 0;
+      this.snowData.forEach((d, i) => {
+        d.y -= d.v * dt; d.p += dt;
+        if (d.y < 0) { d.y = 24 + Math.random() * 6; d.x = cx + (Math.random() * 2 - 1) * 45; d.z = cz + (Math.random() * 2 - 1) * 45; }
+        p[i * 3] = d.x + Math.sin(d.p) * 0.6; p[i * 3 + 1] = d.y; p[i * 3 + 2] = d.z + Math.cos(d.p * 0.7) * 0.4;
+      });
+      this.snow.geometry.attributes.position.needsUpdate = true;
     }
     // 雨
     if (this.rain.visible && camera) {

@@ -7,6 +7,7 @@ import { flowerBed } from '../world/buildings.js';
 export const DECOR_SLOTS = {
   armchair: { x: 11.2, z: -1.2 }, painting: { x: 14, y: 4.3, z: -5.25, wall: true }, floor_lamp: { x: 16.2, z: -3.8 },
   globe: { x: 9.6, z: -4.1, onDesk: true }, guitar: { x: -16.2, z: 2.5 }, aquarium: { x: 6.8, z: 4.3 }, cushion: { x: 13.2, z: -3.3 }, poster: { x: -9, y: 4.2, z: -5.25, wall: true },
+  bean_bag: { x: 12.6, z: 1.8 }, world_map: { x: 4.4, y: 4.4, z: -5.25, wall: true }, snow_globe: { x: -8.6, z: 3.4 }, telescope: { x: 10.2, z: 3.4 },
 };
 
 export function buildHome(state) {
@@ -246,6 +247,10 @@ export function buildDecorItem(id) {
     case 'guitar': { const b = mesh(new THREE.SphereGeometry(0.55, 14, 10), paperMat('#d9a05b')); b.scale.set(1, 1.2, 0.4); b.position.y = 0.7; g.add(b); g.add(box(0.15, 1.6, 0.1, '#7a5236', 0, 1.2, 0)); g.rotation.z = 0.2; break; }
     case 'aquarium': g.add(box(1.8, 0.8, 0.9, '#c8925a', 0, 0, 0)); g.add(box(1.7, 1.1, 0.8, new THREE.MeshStandardMaterial({ color: '#a8dcf2', transparent: true, opacity: 0.55 }), 0, 0.8, 0)); g.add(sphere(0.12, '#ff9f43', -0.3, 1.3, 0)); g.add(sphere(0.1, '#ffd34d', 0.3, 1.1, 0.1)); break;
     case 'cushion': g.add(box(0.8, 0.8, 0.3, '#ffd34d', 0, 0, 0, { round: 0.15 })); g.rotation.x = -0.3; break;
+    case 'bean_bag': { const b = mesh(new THREE.SphereGeometry(0.9, 14, 10), paperMat('#4f9fcf')); b.scale.set(1, 0.7, 1); b.position.y = 0.55; g.add(b); break; }
+    case 'world_map': g.add(box(2.6, 1.5, 0.08, '#8b6542', 0, 0, 0, { center: true })); { const m = panel(textCanvas(['🌍 WORLD MAP', '★ English Town  ✈  ★ Harbor City'], { w: 512, h: 290, bg: '#d6ecf2', fg: '#2f4f7f', border: null }), 2.4, 1.3, 0.04); m.position.z = 0.06; g.add(m); } break;
+    case 'snow_globe': g.add(box(0.7, 1.0, 0.7, '#c8925a', 0, 0, 0)); g.add(cyl(0.3, 0.35, 0.18, '#8b6542', 0, 1.0, 0, 12)); g.add(mesh(new THREE.SphereGeometry(0.42, 16, 12), new THREE.MeshStandardMaterial({ color: '#e8f6ff', transparent: true, opacity: 0.55 }))); g.children[2].position.y = 1.55; g.add(box(0.12, 0.4, 0.12, '#ffffff', 0, 1.2, 0)); g.add(box(0.14, 0.08, 0.14, '#e5574c', 0, 1.6, 0)); break;
+    case 'telescope': for (const a of [0, 2.1, 4.2]) { const l = box(0.06, 1.6, 0.06, '#5a4636', Math.sin(a) * 0.35, 0, Math.cos(a) * 0.35); l.rotation.z = -Math.sin(a) * 0.2; l.rotation.x = Math.cos(a) * 0.2; g.add(l); } { const t = cyl(0.14, 0.2, 1.4, '#2f4f7f', 0, 0, 0, 12); t.rotation.z = 1.0; t.position.set(-0.3, 1.8, 0); g.add(t); } break;
     case 'poster': g.add(panel(textCanvas(['Keep', 'Exploring!'], { w: 256, h: 340, bg: '#fff3a6', border: '#4f9fcf' }), 1.4, 1.85, 0.05)); break;
   }
   return g;

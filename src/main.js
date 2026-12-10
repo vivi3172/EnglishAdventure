@@ -13,10 +13,20 @@ import { buildCafe } from './interiors/cafe.js';
 import { buildMarket } from './interiors/market.js';
 import { buildRestaurant } from './interiors/restaurant.js';
 import { buildOffice } from './interiors/office.js';
+import { buildBakery } from './interiors/bakery.js';
+import { buildClothing } from './interiors/clothing.js';
+import { buildLibrary } from './interiors/library.js';
+import { buildPark } from './interiors/park.js';
+import { buildStation } from './interiors/station.js';
+import { buildAirport } from './interiors/airport.js';
+import { buildArrival } from './interiors/arrival.js';
+import { buildHotel } from './interiors/hotel.js';
+import { buildInfo } from './interiors/info.js';
 import * as SRS from './learn/srs.js';
 import { bindProgress, practice, addTime, noteNew, noteMission, dayLog } from './learn/progress.js';
 import { MISSIONS, makeCtx } from './missions/index.js';
 import { VOCAB } from './learn/vocab.js';
+import * as Events from './game/events.js';
 import * as Panels from './game/panels.js';
 import { shadow } from './learn/activities.js';
 
@@ -94,7 +104,7 @@ loops.forEach((L, i) => {
 });
 // 站在店門口的鎮民（第二章場景的主人）
 const townNpcs = [];
-for (const [id, placeId, dx, dz] of [['lily', 'library', 3, 3], ['noah', 'station', -4, 4], ['sophie', 'park', 6, -5], ['sam', 'park', -4, -6]]) {
+for (const [id, placeId, dx, dz] of [['sophie', 'park', 6, -5], ['sam', 'park', -4, -6]]) {
   const p = town.places[placeId];
   const s = makeStandee(personSVG(NPCS[id].look), 2.1);
   const base = placeId === 'park' ? { x: p.def.x, z: p.def.z } : p.doorW;
@@ -106,7 +116,7 @@ for (const [id, placeId, dx, dz] of [['lily', 'library', 3, 3], ['noah', 'statio
 }
 
 // ======================= 室內 =======================
-const BUILDERS = { home: () => buildHome(state), cafe: buildCafe, market: buildMarket, restaurant: buildRestaurant, office: buildOffice };
+const BUILDERS = { home: () => buildHome(state), cafe: buildCafe, market: buildMarket, restaurant: buildRestaurant, office: buildOffice, bakery: buildBakery, clothing: buildClothing, library: buildLibrary, park: buildPark, station: buildStation, airport: buildAirport, arrival: buildArrival, hotel: buildHotel, info: buildInfo };
 const interiors = {};
 function getInterior(id) {
   if (!interiors[id]) {
@@ -132,10 +142,37 @@ function placeDecor(I) {
 }
 G.applyDecor = () => { if (interiors.home) placeDecor(interiors.home); };
 G.applyCarLook = () => applyCarLook(car, state.carDecor);
-const SCENE_HOST = { home: 'buddy', cafe: 'emma', market: 'oliver', restaurant: 'grace', office: 'mia' };
-const SCENE_OF_PLACE = { home: 'home', cafe: 'cafe', market: 'market', restaurant: 'restaurant', tech: 'office' };
-const PLACE_OF_SCENE = { home: 'home', cafe: 'cafe', market: 'market', restaurant: 'restaurant', office: 'tech' };
-const AMB = { home: 'home', cafe: 'cafe', market: 'market', restaurant: 'restaurant', office: 'office' };
+const SCENE_HOST = { home: 'buddy', cafe: 'emma', market: 'oliver', restaurant: 'grace', office: 'mia', bakery: 'ben', clothing: 'chloe', library: 'lily', park: 'sam', station: 'noah', airport: 'ava', arrival: 'grant', hotel: 'leo', info: 'sophie' };
+const PLACE_OF_SCENE = { home: 'home', cafe: 'cafe', market: 'market', restaurant: 'restaurant', office: 'tech', bakery: 'bakery', clothing: 'clothing', library: 'library', park: 'park', station: 'station', airport: 'airport', arrival: 'arrival', hotel: 'hotel', info: 'info' };
+const AMB = { home: 'home', cafe: 'cafe', market: 'market', restaurant: 'restaurant', office: 'office', bakery: 'bakery', clothing: 'market', library: 'library', park: 'park', station: 'station', airport: 'airport', arrival: 'airport', hotel: 'hotel', info: 'cafe' };
+const MUSIC = { office: 'office', park: 'town', station: 'town', airport: 'town', arrival: 'town' };
+// 旅行世界：不在小鎮地圖上，要搭火車／飛機前往
+const TRAVEL = {
+  airport: { id: 'airport', interior: 'airport', en: 'Maple Airport', zh: '楓葉機場', icon: '✈️', word: 'airport', world: 'airport' },
+  arrival: { id: 'arrival', interior: 'arrival', en: 'Harbor City Airport', zh: '港灣市機場（入境）', icon: '🛬', word: 'arrival', world: 'harbor' },
+  hotel: { id: 'hotel', interior: 'hotel', en: 'Harbor Inn', zh: '港灣旅館', icon: '🏨', word: 'hotel', world: 'harbor' },
+  info: { id: 'info', interior: 'info', en: 'Tourist Information', zh: '旅遊服務中心', icon: 'ℹ️', word: 'tourist_info', world: 'harbor' },
+};
+G.TRAVEL = TRAVEL;
+const placeDef = (id) => town.places[id]?.def || TRAVEL[id];
+const worldOf = (id) => TRAVEL[id]?.world || 'town';
+const doneM = (id) => !!state.missions[id]?.done;
+const doneCount = () => Object.values(state.missions).filter((m) => m.done).length;
+// 解鎖條件：完成 6 個生活任務後可以去機場；買好車票才能搭火車；通過安檢登機後才能到港灣市
+const TRAVEL_READY = 6;
+function travelLock(id) {
+  const w = worldOf(id);
+  if (w === 'town') return null;
+  if (doneCount() < TRAVEL_READY) return { en: `Complete ${TRAVEL_READY - doneCount()} more missions in English Town to unlock travel.`, zh: `在小鎮再完成 ${TRAVEL_READY - doneCount()} 個任務，就能解鎖旅行。` };
+  if (!doneM('train_ticket')) return { en: 'First, buy a train ticket to the airport at the Train Station.', zh: '先到火車站買一張去機場的車票。' };
+  if (w === 'harbor' && !doneM('security_gate')) return { en: 'Check in and board your flight at Maple Airport first.', zh: '先在楓葉機場報到、通過安檢並登機。' };
+  return null;
+}
+G.travelLock = travelLock;
+function missionLock(m) {
+  return m.requires?.(state, { doneCount: doneCount() }) || travelLock(PLACE_OF_SCENE[m.scene]) || null;
+}
+G.missionLock = missionLock;
 
 // ======================= 鏡頭 =======================
 const cam = { mode: 'follow', yaw: 0, pitch: 0.82, dist: 26, target: new THREE.Vector3(), pos: new THREE.Vector3(), occl: 0 };
@@ -280,7 +317,7 @@ function placeCard(id) {
   const acts = [];
   if (def.interior || def.open) acts.push({ label: '🚗 Go there 前往', fn: () => goTo(id) });
   ui.wordPop(def.word, { context: 'town', actions: acts });
-  if (def.later) ui.toast(`${def.en} opens in Chapter 2. 第二章開放`);
+  if (def.later) ui.toast(`${def.en} is closed today. 今天休息中`);
 }
 
 // ======================= 室內點擊：認識單字、操作物品、和 NPC 聊天 =======================
@@ -357,9 +394,9 @@ async function residentChat(r) {
   ui.hideTalk();
 }
 async function townNpcChat(id) {
-  const P0 = { lily: ['Hi! I\'m Lily, the librarian. The library is getting ready — it opens in Chapter 2. Do you like reading?', '我是圖書館員 Lily，圖書館正在準備中，第二章開放。你喜歡閱讀嗎？'],
-    noah: ['Hello! I\'m Noah, the station master. Trains pass by every few minutes — listen for the bell! Train trips start in Chapter 2.', '我是站長 Noah，火車每隔一陣子會經過，注意聽鈴聲！搭火車旅行在第二章開放。'],
-    sophie: ['Hi there! I\'m Sophie. I\'m a tour guide. One day I\'ll show you other cities!', '我是導覽員 Sophie，總有一天我會帶你去其他城市！'],
+  const P0 = { lily: ['Hi! I\'m Lily, the librarian. Come inside — we have thousands of books! Do you like reading?', '我是圖書館員 Lily，進來看看吧，我們有好幾千本書！你喜歡閱讀嗎？'],
+    noah: ['Hello! I\'m Noah, the station master. Trains to Maple Airport leave from platform 2. Come in and check the timetable!', '我是站長 Noah，往楓葉機場的火車從第二月台出發，進來看看時刻表吧！'],
+    sophie: ['Hi there! I\'m Sophie, a tour guide. I work at the tourist information center in Harbor City. Come and visit me one day!', '我是導覽員 Sophie，在港灣市的旅遊服務中心工作，有空來找我玩！'],
     sam: ['Hey, neighbor! I\'m Sam. I come to Maple Park every day. Want to chat?', '嘿，鄰居！我是 Sam，每天都來楓葉公園，要聊聊天嗎？'] }[id];
   const r = await ui.line({ who: id, en: P0[0], zh: P0[1], actions: id === 'sam' ? [{ label: '💬 Sure, let\'s chat!', value: 'chat' }, { label: 'Maybe later. Bye!', value: 0, alt: true }] : [{ label: 'Nice to meet you!', value: 1 }, { label: 'See you later!', value: 2, alt: true }] });
   ui.hideTalk();
@@ -468,6 +505,7 @@ function updateRideBtn() {
 
 // 前往某地（自動導航）
 function goTo(placeId, done) {
+  if (TRAVEL[placeId] || (G.phase === 'inside' && TRAVEL[G.place])) { travelTo(placeId, done); return; }
   const p = town.places[placeId];
   if (!p) return;
   if (G.phase === 'inside') { exitInterior().then(() => goTo(placeId, done)); return; }
@@ -513,15 +551,19 @@ function nearbyPlace() {
   }
   return best;
 }
-async function enterPlace(placeId) {
+async function enterPlace(placeId, { viaTravel = false } = {}) {
   const p = town.places[placeId];
-  const sid = p.def.interior;
-  if (!sid || G.phase !== 'town') return;
-  if (!p.revealed) revealPlace(placeId, true);
-  G.auto = null;
-  if (P.inCar) { C.speed = 0; getOut(p.doorW); }
+  const def = placeDef(placeId);
+  const sid = def?.interior;
+  if (!sid) return;
+  if (!viaTravel && G.phase !== 'town') return;
+  if (p) {
+    if (!p.revealed) revealPlace(placeId, true);
+    G.auto = null;
+    if (P.inCar) { C.speed = 0; getOut(p.doorW); }
+  }
   sound.door();
-  await ui.fade();
+  if (!viaTravel) await ui.fade();
   ui.hideTalk(); ui.closeWordPop();
   const I = getInterior(sid);
   const first = !state.interiorsSeen.includes(sid);
@@ -532,18 +574,19 @@ async function enterPlace(placeId) {
   G.interior = I;
   G.phase = 'inside';
   G.place = placeId;
+  state.travelPlace = TRAVEL[placeId] ? placeId : null;
   sound.setEngine(0);
   sound.setAmbience(AMB[sid]);
-  sound.setMusicStyle(sid === 'office' ? 'office' : 'inside');
+  sound.setMusicStyle(MUSIC[sid] || 'inside');
   snapInsideCam();
   setHUD();
   updateInside();
-  G.learnExpose(p.def.word, sid);
+  G.learnExpose(def.word, sid);
   if (first) {
     state.interiorsSeen.push(sid);
-    const stampTxt = `${p.def.icon} ${p.def.en}`;
+    const stampTxt = `${def.icon} ${def.en}`;
     if (!state.stamps.includes(stampTxt)) state.stamps.push(stampTxt);
-    setTimeout(() => ui.stamp(p.def.icon, p.def.en, 'New stamp! 獲得探索印章'), G.still() ? 50 : 1500);
+    setTimeout(() => ui.stamp(def.icon, def.en, 'New stamp! 獲得探索印章'), G.still() ? 50 : 1500);
     Panels.checkAchievements(G).forEach((a) => setTimeout(() => ui.toast(`🏅 ${a.en}!`), 3200));
   }
   G.save();
@@ -555,22 +598,110 @@ async function enterPlace(placeId) {
 async function exitInterior() {
   if (G.phase !== 'inside') return;
   if (G.mission) { const ok = await confirmLeaveMission(); if (!ok) return false; }
+  // 旅行世界裡沒有小鎮可以走出去：改開旅行地圖
+  if (TRAVEL[G.place]) { const r = await travelHub(); return r; }
   await ui.fade();
+  leaveToTown(G.place);
+  return true;
+}
+// 回到小鎮，站在某個地點門口
+function leaveToTown(placeId) {
   ui.hideTalk(); ui.closeWordPop(); ui.hint(null);
-  const p = town.places[G.place];
+  const p = town.places[placeId] || town.places.station;
   G.phase = 'town';
   G.interior = null;
+  G.place = p.def.id;
+  state.travelPlace = null;
   const out = { x: p.doorW.x + (p.doorW.x - p.def.x) * 0.12, z: p.doorW.z + (p.doorW.z - p.def.z) * 0.12 };
   const dir = Math.atan2(p.doorW.x - p.def.x, p.doorW.z - p.def.z);
   P.x = p.doorW.x + Math.sin(dir) * 2.5; P.z = p.doorW.z + Math.cos(dir) * 2.5;
   if (town.blocked(P.x, P.z, 0.4)) { P.x = out.x; P.z = out.z; }
+  P.inCar = false; updateRideBtn();
+  if (Math.hypot(C.x - P.x, C.z - P.z) > 30) callCar();
   cam.yaw = dir; cam.pitch = 0.82;
   snapTownCam();
   sound.setAmbience(isRaining() ? 'rain' : 'town');
   sound.setMusicStyle(partOfDay() === 'night' ? 'night' : 'town');
   setHUD();
   G.save();
-  return true;
+}
+
+// ======================= 旅行：火車、飛機、計程車 =======================
+// 旅程動畫：一張紙地圖上，交通工具沿著虛線移動（可跳過；降低動畫時很短）
+function journey(steps) {
+  return new Promise((resolve) => {
+    const ov = el('div', { class: 'journey' });
+    const card = el('div', { class: 'journey-card' });
+    const route = el('div', { class: 'journey-route' });
+    steps.forEach((st, i) => { if (i) route.append(el('span', { class: 'journey-dash' }, '· · ·')); route.append(el('span', { class: 'journey-stop', 'data-i': i }, el('b', {}, st.icon), el('small', {}, st.en), el('small', { class: 'zh' }, st.zh))); });
+    const line = el('div', { class: 'journey-line' }, steps[0].say);
+    const skip = el('button', { class: 'btn ghost', onclick: () => end() }, 'Skip ⏭');
+    card.append(el('h2', {}, '🧳 On the way 旅途中'), route, line, el('div', { class: 'center-actions' }, skip));
+    ov.append(card); document.body.append(ov);
+    let i = 0, done = false;
+    const mark = () => { route.querySelectorAll('.journey-stop').forEach((e) => e.classList.toggle('on', +e.dataset.i <= i)); line.textContent = ''; line.append(steps[i].say, el('small', { class: 'zh' }, ' ' + (steps[i].sayZh || ''))); if (steps[i].sfx) steps[i].sfx(); };
+    mark();
+    const per = G.still() ? 500 : 1700;
+    const timer = setInterval(() => { i++; if (i >= steps.length) { end(); return; } mark(); }, per);
+    function end() { if (done) return; done = true; clearInterval(timer); ov.classList.add('out'); setTimeout(() => { ov.remove(); resolve(); }, 300); }
+  });
+}
+const STEP = {
+  car: { icon: '🚕', en: 'Drive', zh: '開車', say: 'Driving to the station…', sayZh: '開車去火車站⋯', sfx: () => sound.whoosh() },
+  train: { icon: '🚆', en: 'Train', zh: '火車', say: 'The train is leaving from platform 2.', sayZh: '火車從第二月台出發。', sfx: () => sound.noise?.(1.6, { freq: 120, q: 0.6, vol: 0.12, type: 'lowpass' }) },
+  plane: { icon: '✈️', en: 'Flight MA 205', zh: '班機', say: 'Ladies and gentlemen, we are now taking off.', sayZh: '各位旅客，我們即將起飛。', sfx: () => sound.whoosh() },
+  planeHome: { icon: '✈️', en: 'Flight MA 206', zh: '回程班機', say: 'Welcome aboard! We will land in about an hour.', sayZh: '歡迎搭乘！大約一小時後降落。', sfx: () => sound.whoosh() },
+  taxi: { icon: '🚕', en: 'Taxi', zh: '計程車', say: 'Taxi! Could you take me there, please?', sayZh: '計程車！麻煩載我過去。', sfx: () => sound.whoosh() },
+};
+const STOP = {
+  town: { icon: '🏡', en: 'English Town', zh: '英語小鎮', say: 'Welcome home to English Town!', sayZh: '歡迎回到英語小鎮！' },
+  airport: { icon: '🛫', en: 'Maple Airport', zh: '楓葉機場', say: 'This is Maple Airport. Please take all your bags.', sayZh: '楓葉機場到了，請帶好隨身行李。' },
+  harbor: { icon: '🏙️', en: 'Harbor City', zh: '港灣市', say: 'Welcome to Harbor City!', sayZh: '歡迎來到港灣市！' },
+};
+async function travelTo(placeId, done) {
+  const def = TRAVEL[placeId] || placeDef(placeId);
+  if (!def) return;
+  if (G.mission) { ui.toast('Finish your current mission first. 先完成目前的任務'); return; }
+  const lock = travelLock(placeId);
+  if (lock) { await ui.line({ who: 'buddy', mood: 'think', en: lock.en, zh: lock.zh }); ui.hideTalk(); return; }
+  const from = G.phase === 'inside' && TRAVEL[G.place] ? worldOf(G.place) : 'town';
+  const to = worldOf(placeId);
+  if (from === to && to !== 'town' && G.place === placeId && G.phase === 'inside') { done?.(); return; }
+  const steps = [from === 'town' ? STOP.town : from === 'airport' ? STOP.airport : STOP.harbor];
+  if (from === 'town') steps.push(STEP.car, STEP.train, STOP.airport);
+  if (to === 'harbor') steps.push(...(from === 'harbor' ? [STEP.taxi] : [STEP.plane, STOP.harbor]));
+  if (to !== 'harbor' && from === 'harbor') steps.push(STEP.planeHome, STOP.airport);
+  if (to === 'town') steps.push(STEP.train, STOP.town);
+  ui.hideTalk(); ui.closeWordPop(); G.auto = null;
+  if (G.phase === 'town' && P.inCar) { C.speed = 0; getOut(); }
+  await ui.fade();
+  sound.setEngine(0);
+  await journey(steps);
+  if (to === 'town') { leaveToTown('station'); if (placeId !== 'station') goTo(placeId, done); else done?.(); return; }
+  await enterPlace(placeId, { viaTravel: true });
+  if (!state.travelLog) state.travelLog = [];
+  if (!state.travelLog.includes(to)) state.travelLog.push(to);
+  done?.();
+}
+G.travelTo = travelTo;
+// 旅行世界的「出口」：選擇下一站
+function travelHub() {
+  const here = worldOf(G.place);
+  return ui.sheet((b, finish) => {
+    const go = (id) => { finish(true); travelTo(id); };
+    b.append(el('h2', {}, here === 'airport' ? '✈️ Maple Airport' : '🏙️ Harbor City'), el('p', { class: 'sub' }, 'Where would you like to go? 想去哪裡？'));
+    const list = el('div', { class: 'opts' });
+    const row = (icon, en, zh, fn, lock) => list.append(el('button', { class: 'opt' + (lock ? ' locked' : ''), onclick: fn }, el('span', {}, `${icon} ${en}`, el('small', {}, ' ' + zh + (lock ? ' 🔒 ' + lock.zh : '')))));
+    if (here === 'airport') {
+      row('🚆', 'Take the train home', '搭火車回英語小鎮', () => go('station'));
+      const lk = travelLock('arrival');
+      row('🛫', 'Fly to Harbor City', '搭飛機去港灣市', () => (lk ? G.ui.toast(lk.en + ' ' + lk.zh) : go('arrival')), lk);
+    } else {
+      for (const id of ['arrival', 'hotel', 'info']) if (id !== G.place) row(TRAVEL[id].icon, TRAVEL[id].en, TRAVEL[id].zh, () => go(id));
+      row('✈️', 'Fly home', '搭飛機回家（經楓葉機場）', () => go('station'));
+    }
+    b.append(list, el('div', { class: 'center-actions' }, el('button', { class: 'btn ghost', onclick: () => finish(false) }, 'Stay here 留在這裡')));
+  }, { cancelValue: false });
 }
 function confirmLeaveMission() {
   return ui.sheet((b, done) => {
@@ -584,6 +715,8 @@ let missionToken = 0;
 async function startMission(id) {
   const m = MISSIONS[id];
   if (!m || G.mission || G.wrapping) return;
+  const lock = missionLock(m);
+  if (lock) { ui.line({ who: 'buddy', mood: 'think', en: lock.en, zh: lock.zh }).then(() => ui.hideTalk()); return; }
   const sid = m.scene;
   if (G.phase !== 'inside' || G.interior?.id !== sid) { goToMission(id); return; }
   ui.closeModal(); ui.closeWordPop(); ui.hideTalk();
@@ -624,6 +757,8 @@ function goToMission(id) {
   const m = MISSIONS[id];
   if (!m) return;
   if (G.mission || G.wrapping) { ui.toast('Finish your current mission first. 先完成目前的任務'); return; }
+  const lock = missionLock(m);
+  if (lock) { ui.line({ who: 'buddy', mood: 'think', en: lock.en, zh: lock.zh }).then(() => ui.hideTalk()); return; }
   if (G.phase === 'inside' && G.interior?.id === m.scene) { startMission(id); return; }
   G.pendingMission = id;
   goTo(PLACE_OF_SCENE[m.scene], () => { const pm = G.pendingMission; G.pendingMission = null; if (pm && G.phase === 'inside') setTimeout(() => startMission(pm), G.still() ? 100 : 1800); });
@@ -655,7 +790,10 @@ async function finishMission(m, res) {
   mem.missions.push(m.id); mem.missions = mem.missions.slice(-5);
   let card = null;
   if (first && m.card && !state.cards.some((c) => c.en === m.card.en)) { card = m.card; state.cards.push(m.card); }
-  const levelUp = grant({ xp, coins });
+  // 今天的生活事件：完成後多一點獎勵
+  const ev = Events.onMissionDone(G, m.id);
+  const levelUp = grant({ xp: xp + (ev ? 20 : 0), coins: coins + (ev ? 15 : 0) });
+  if (ev) setTimeout(() => ui.toast(`${ev.icon} Life event done! +20 XP +15 🪙 生活事件完成`), 600);
   const achievements = Panels.checkAchievements(G);
   G.mission = null; G.tipSink = null;
   G.wrapping = true; // 印章與成果頁播完前，不開始新任務
@@ -674,6 +812,13 @@ async function finishMission(m, res) {
 // 完成後，Buddy 建議下一步（故事模式）
 function afterMissionTip(m) {
   if (state.mode === 'relax') return;
+  // 旅行主線：買好車票 → 搭火車到機場；登機 → 飛到港灣市
+  const hop = { train_ticket: ['airport', '🚆 Take the train to the airport', '搭火車去機場'], security_gate: ['arrival', '✈️ Fly to Harbor City', '飛往港灣市'], immigration: ['arrival', null], hotel_checkin: ['info', 'ℹ️ Visit Tourist Information', '去旅遊服務中心'] }[m.id];
+  if (hop && hop[1]) {
+    ui.line({ who: 'buddy', mood: 'happy', en: m.id === 'security_gate' ? "We're landing in Harbor City soon. Ready?" : m.id === 'hotel_checkin' ? 'Let\'s get a map and some ideas at Tourist Information!' : 'Our train is here. Shall we go to the airport?', zh: hop[2] + '？', actions: [{ label: hop[1], value: 'go' }, { label: 'Later 等一下', value: 0, alt: true }] })
+      .then((v) => { ui.hideTalk(); if (v === 'go') travelTo(hop[0]); });
+    return;
+  }
   const next = nextTask();
   if (!next) return;
   const nm = MISSIONS[next];
@@ -688,6 +833,7 @@ function nextTask() {
   const S = state;
   const undone = (list) => list.find((id) => !S.missions[id]?.done);
   if (S.mode === 'career') return undone(Panels.CAREER) || Panels.CAREER[0];
+  if (S.mode === 'travel') return Panels.TRAVEL_LIST.find((id) => !S.missions[id]?.done && !missionLock(MISSIONS[id])) || undone(Panels.TRAVEL_LIST) || Panels.TRAVEL_LIST[0];
   if (S.mode === 'relax') return null;
   if (S.mode === 'free') return null;
   return undone(Panels.STORY) || null;
@@ -706,7 +852,7 @@ function setHUD() {
   const id = G.mission ? null : nextTask();
   const t = $('hud-task');
   if (G.mission) { t.classList.remove('hidden'); $('task-en').textContent = G.mission.title.en; $('task-zh').textContent = G.mission.title.zh; $('task-go').textContent = '▶'; t.onclick = null; }
-  else if (id) { const m = MISSIONS[id]; t.classList.remove('hidden'); $('task-en').textContent = m.title.en; $('task-zh').textContent = m.title.zh + (state.mode === 'career' ? ' · 職場模式' : ''); $('task-go').textContent = 'Go ▶'; t.onclick = () => goToMission(id); }
+  else if (id) { const m = MISSIONS[id]; t.classList.remove('hidden'); $('task-en').textContent = m.title.en; $('task-zh').textContent = m.title.zh + (state.mode === 'career' ? ' · 職場模式' : state.mode === 'travel' ? ' · 旅行模式' : ''); $('task-go').textContent = 'Go ▶'; t.onclick = () => goToMission(id); }
   else if (state.mode === 'free') { t.classList.remove('hidden'); $('task-en').textContent = 'Free exploration'; $('task-zh').textContent = '自由探索：點地圖或建築'; $('task-go').textContent = '🗺️'; t.onclick = () => Panels.openMap(G); }
   else t.classList.add('hidden');
   updateHUD();
@@ -715,7 +861,7 @@ function updateHUD() {
   $('st-level').textContent = `⭐ Lv.${Panels.levelOf(state.xp)}`;
   $('st-coins').textContent = `🪙 ${state.coins}`;
   let en = 'Daily Life Town', zh = '生活小鎮';
-  if (G.phase === 'inside') { const d = town.places[G.place].def; en = d.en; zh = d.zh; }
+  if (G.phase === 'inside') { const d = placeDef(G.place); en = d.en; zh = d.zh; }
   else { const n = nearbyPlace(); if (n) { en = n.def.en; zh = n.def.zh; } }
   if ($('loc-en').textContent !== en) { $('loc-en').textContent = en; $('loc-zh').textContent = zh; }
 }
@@ -730,11 +876,14 @@ function updateInside() {
   todo.append(el('h3', {}, '📋 Things to do here', el('small', { class: 'zh' }, ' 這裡可以做的事')));
   for (const m of Panels.missionsOf(I.id)) {
     const r = state.missions[m.id];
-    todo.append(el('button', { class: 'list-row' + (r?.done ? ' done' : ''), style: 'width:100%;cursor:pointer;text-align:left', onclick: () => startMission(m.id) },
-      el('span', {}, `${r?.done ? '✅' : m.icon} ${m.title.en}`, el('small', { class: 'zh' }, ' ' + m.title.zh), el('span', { class: 'tag ' + m.level.toLowerCase() }, m.level)),
-      el('b', {}, r?.done ? '🔁' : '▶')));
+    const lock = missionLock(m);
+    todo.append(el('button', { class: 'list-row' + (r?.done ? ' done' : '') + (lock ? ' locked' : ''), style: 'width:100%;cursor:pointer;text-align:left', title: lock ? lock.en : '', onclick: () => startMission(m.id) },
+      el('span', {}, `${lock ? '🔒' : r?.done ? '✅' : m.icon} ${m.title.en}`, el('small', { class: 'zh' }, ' ' + m.title.zh), el('span', { class: 'tag ' + m.level.toLowerCase() }, m.level), lock ? el('small', { class: 'zh', style: 'display:block' }, lock.zh) : null),
+      el('b', {}, lock ? '🔒' : r?.done ? '🔁' : '▶')));
   }
   todo.append(el('div', { class: 'sub', style: 'margin-top:6px' }, `🔍 Tap things to learn their names (${found}/${words.length}) 點擊物品認識英文`));
+  if (I.id === 'station') { const lk = travelLock('airport'); todo.append(el('div', { class: 'row-actions' }, el('button', { class: 'btn' + (lk ? ' ghost' : ''), onclick: () => travelTo('airport') }, '🚆 Train to Maple Airport 搭火車去機場' + (lk ? ' 🔒' : '')))); }
+  if (TRAVEL[I.id]) todo.append(el('div', { class: 'row-actions' }, el('button', { class: 'btn alt', onclick: () => travelHub() }, '🧭 Go somewhere else 前往其他地方')));
   if (I.id === 'home') todo.append(el('div', { class: 'row-actions' }, el('button', { class: 'btn alt', onclick: () => Panels.openShop(G, 'decor') }, '🛋️ Decorate 裝飾'), el('button', { class: 'btn alt', onclick: () => Panels.openShop(G, 'car') }, '🚗 Garage 車庫')));
   todo.classList.toggle('hidden', !!G.mission);
 }
@@ -752,15 +901,18 @@ async function buddyMenu() {
   sound.init();
   const pod = partOfDay();
   const next = nextTask();
-  const weatherLine = isRaining() ? ["It's raining. Don't forget your umbrella!", '下雨了，別忘了帶傘！'] : pod === 'night' ? ["It's getting late. The town lights are on!", '天色晚了，小鎮的燈都亮了！'] : pod === 'morning' ? ["It's a beautiful morning!", '今天早上天氣真好！'] : ["It's a nice day in English Town.", '英語小鎮今天天氣不錯。'];
+  const weatherLine = isRaining() ? ["It's raining. Don't forget your umbrella!", '下雨了，別忘了帶傘！'] : isSnowing() ? ["It's snowing! Wear a warm scarf.", '下雪了！圍上暖和的圍巾吧。'] : pod === 'night' ? ["It's getting late. The town lights are on!", '天色晚了，小鎮的燈都亮了！'] : pod === 'morning' ? ["It's a beautiful morning!", '今天早上天氣真好！'] : ["It's a nice day in English Town.", '英語小鎮今天天氣不錯。'];
   const acts = [];
   if (next) acts.push({ label: `🎯 ${MISSIONS[next].title.en}`, value: 'next' });
+  const evr = state.mode === 'relax' ? null : Events.todaysEvent(G);
+  if (evr && !evr.done) acts.push({ label: `${evr.ev.icon} Today: ${MISSIONS[evr.ev.mission].title.en}`, value: 'event', alt: true });
   acts.push({ label: '📅 Daily Adventure', value: 'daily', alt: true }, { label: '🔁 Quick review', value: 'review', alt: true });
   if (G.phase === 'inside') acts.push({ label: '🔍 What can I find?', value: 'find', alt: true });
   acts.push({ label: '🗣️ Say it with me', value: 'shadow', alt: true }, { label: '❓ How to play', value: 'help', alt: true });
   const v = await ui.line({ who: 'buddy', en: `${weatherLine[0]} What would you like to do, ${state.nickname || 'friend'}?`, zh: weatherLine[1] + ' 想做什麼呢？', mood: 'happy', actions: acts });
   ui.hideTalk();
   if (v === 'next') goToMission(next);
+  else if (v === 'event') { await ui.line({ who: 'buddy', mood: 'wow', en: Events.eventText(evr.ev, evr.ctx), zh: evr.ev.zh }); ui.hideTalk(); goToMission(evr.ev.mission); }
   else if (v === 'daily') Panels.openToday(G);
   else if (v === 'review') { const ids = Panels.reviewPool(5); if (!ids.length) ui.toast('Nothing to review yet — tap things to learn words! 還沒有可複習的內容'); else { await Panels.reviewQuiz(G, ids, { title: 'Quick review', zh: '快速複習' }); G.save(); } }
   else if (v === 'find') {
@@ -796,19 +948,41 @@ function gameHour() {
 }
 function partOfDay(h = gameHour()) { return h >= 5 && h < 12 ? 'morning' : h < 17 && h >= 12 ? 'afternoon' : h >= 17 && h < 20 ? 'evening' : 'night'; }
 G.partOfDay = partOfDay;
-function isRaining() {
-  const w = state.settings.weather || 'auto';
-  if (w !== 'auto') return w === 'rain';
-  const d = new Date(); const seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate() + Math.floor(d.getHours() / 3) * 7;
-  return ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1 < 0.2;
+// 天氣與季節：自動模式依日期計算（每 3 小時變化一次），也可以在設定中固定
+function seasonNow() {
+  const v = state.settings.season || 'auto';
+  if (v !== 'auto') return v;
+  const m = new Date().getMonth() + 1;
+  return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
 }
-let skyT = 99, lastRain = null;
+G.seasonNow = seasonNow;
+function weatherNow() {
+  const w = state.settings.weather || 'auto';
+  if (w === 'rain') return seasonNow() === 'winter' ? 'snow' : 'rain';
+  if (w !== 'auto') return w;
+  const d = new Date(); const seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate() + Math.floor(d.getHours() / 3) * 7;
+  const r = ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1;
+  if (r < 0.2) return seasonNow() === 'winter' ? 'snow' : 'rain';
+  return r < 0.38 ? 'cloudy' : 'sunny';
+}
+G.weatherNow = weatherNow;
+function isRaining() { return weatherNow() === 'rain'; }
+function isSnowing() { return weatherNow() === 'snow'; }
+G.isRaining = isRaining;
+let skyT = 99, lastRain = null, lastSnow = null;
 function updateSky(dt) {
   skyT += dt;
   if (skyT < 2) return;
   skyT = 0;
-  const rain = isRaining();
-  town.applySky(gameHour(), rain, { hemi, sun });
+  const w = weatherNow(), rain = w === 'rain', snow = w === 'snow';
+  town.setSeason(seasonNow());
+  town.applySky(gameHour(), rain || snow, { hemi, sun, cloudy: w === 'cloudy', snow });
+  if (snow !== lastSnow) {
+    lastSnow = snow;
+    if (snow && G.phase === 'town' && state.tutorial >= 9 && !G.mission) {
+      const L = dayLog(); if (!L.snowTalk) { L.snowTalk = true; G.learnExpose('snow', 'weather'); G.learnExpose('winter', 'weather'); setTimeout(() => { if (!ui.talkOpen && !ui.modalOpen) ui.line({ who: 'buddy', en: "Look, it's snowing! The weather is getting colder. Wear a warm jacket! ❄️", zh: '你看，下雪了！天氣越來越冷，記得穿暖和的外套！', mood: 'wow' }).then(() => ui.hideTalk()); }, 1500); }
+    }
+  }
   if (rain !== lastRain) {
     lastRain = rain;
     sound.setRain(rain);
@@ -835,6 +1009,7 @@ G.setMode = (m) => {
   else if (m === 'review') { const ids = Panels.reviewPool(8); if (ids.length) Panels.reviewQuiz(G, ids, { title: 'Review', zh: '複習模式' }).then(() => G.save()); else ui.toast('Learn some words first! 先去認識一些單字吧'); }
   else if (m === 'relax') { ui.toast('🌿 Relax mode: no tasks, just enjoy the town. 療癒模式：不出任務，慢慢逛'); sound.setMusicStyle('town'); }
   else if (m === 'career') ui.toast('💼 Career mode: tasks focus on Bytewood Tech. 職場模式');
+  else if (m === 'travel') ui.toast('✈️ Travel mode: trains, airports, hotels and city trips. 旅行模式');
   else if (m === 'story') ui.toast('📖 Story mode 故事模式');
   else if (m === 'free') ui.toast('🧭 Free exploration 自由探索');
 };
@@ -987,6 +1162,7 @@ $('btn-continue').addEventListener('click', async () => {
   if (!G.still()) await new Promise((res) => { const t0 = performance.now(); const tick = () => { const k = Math.min(1, (performance.now() - t0) / 1200); town.setCover(easeIO(k)); if (k < 1) requestAnimationFrame(tick); else res(); }; tick(); });
   restoreWorld();
   enterTown();
+  if (state.travelPlace && TRAVEL[state.travelPlace] && !travelLock(state.travelPlace)) await enterPlace(state.travelPlace, { viaTravel: true });
   if (!state.nickname) await Panels.setupSheet(G);
   const L = dayLog();
   const first = !L.greeted; L.greeted = true;
@@ -1033,8 +1209,8 @@ function updateCtx() {
   const p = nearbyPlace();
   if (!p) { b.classList.add('hidden'); return; }
   const def = p.def;
-  const label = def.interior ? `🚪 Enter ${def.en}` : def.id === 'park' ? '🌳 Say hi to Sam' : `${def.icon} ${def.en}`;
-  const sub = def.interior ? `進入${def.zh}（E）` : def.later ? '第二章開放 · 和鎮民聊聊' : '和鎮民聊聊';
+  const label = def.interior ? `${def.id === 'park' ? '🌳' : '🚪'} Enter ${def.en}` : `${def.icon} ${def.en}`;
+  const sub = def.interior ? `進入${def.zh}（E）` : def.later ? '今天休息 · 點擊認識單字' : '和鎮民聊聊';
   if (b.dataset.k !== def.id) { b.dataset.k = def.id; b.innerHTML = ''; b.append(label, el('small', {}, sub)); }
   b.classList.remove('hidden');
 }
@@ -1093,7 +1269,7 @@ function frame() {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   if (G.phase === 'town' || G.phase === 'intro') {
     updateMovement(dt);
-    if (G.phase === 'town') { checkReveal(); updateCtx(); checkOcclusion(dt); }
+    if (G.phase === 'town') { checkReveal(); updateCtx(); checkOcclusion(dt); } else $('ctx-action').classList.add('hidden');
     cam.occl += ((cam.occlGoal || 0) - cam.occl) * Math.min(1, dt * 2);
     if (G.phase === 'town') updateTownCam(dt);
     camera.fov = 42;

@@ -15,6 +15,11 @@ const VOICE_PROFILE = {
   grace: { pitch: 1.2, rate: 1.0, pref: ['Moira', 'Tessa', 'Samantha'] },
   marco: { pitch: 0.85, rate: 0.95, pref: ['Daniel', 'Fred', 'Microsoft Guy', 'Google UK English Male'] },
   rivera: { pitch: 1.05, rate: 0.98, pref: ['Victoria', 'Microsoft Aria', 'Samantha'] },
+  ben: { pitch: 0.8, rate: 0.95, pref: ['Fred', 'Daniel', 'Microsoft Guy', 'Google UK English Male'] },
+  kate: { pitch: 1.15, rate: 1.0, pref: ['Tessa', 'Karen', 'Microsoft Libby', 'Google UK English Female'] },
+  ava: { pitch: 1.1, rate: 0.98, pref: ['Moira', 'Microsoft Sonia', 'Google UK English Female', 'Samantha'] },
+  grant: { pitch: 0.82, rate: 0.95, pref: ['Microsoft Guy', 'Google US English', 'Alex', 'Daniel'] },
+  leo: { pitch: 0.95, rate: 1.0, pref: ['Google UK English Male', 'Microsoft Ryan', 'Daniel', 'Alex'] },
   default: { pitch: 1.0, rate: 1.0, pref: [] },
 };
 

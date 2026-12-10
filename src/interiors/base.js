@@ -5,7 +5,8 @@ import { initParts, applyParts, finishParts, makeStandee, faceCamera } from '../
 import { npcSVG } from '../world/art.js';
 
 export class Interior {
-  constructor(id, { w = 20, d = 12, h = 6, floor = '#d9b98f', wall = '#f6ead2', bg = '#f2dcc0', cam = {} } = {}) {
+  constructor(id, { w = 20, d = 12, h = 6, floor = '#d9b98f', wall = '#f6ead2', bg = '#f2dcc0', cam = {}, outdoor = false } = {}) {
+    this.outdoor = outdoor;
     this.id = id;
     this.w = w; this.d = d; this.h = h;
     this.scene = new THREE.Scene();
@@ -42,6 +43,8 @@ export class Interior {
     const base = box(w + 3, 0.6, d + 3, '#fbf5e6', 0, -0.6, 0);
     this.root.add(base);
     this.add(box(w, 0.3, d, floorColor, 0, 0, 0), 0, 'unfold');
+    this.FLOOR = 0.3;
+    if (this.outdoor) return;
     const wm = layerMats(wallColor, 0.25);
     const back = mesh(new THREE.BoxGeometry(w, h, 0.4), wm); back.position.set(0, h / 2 + 0.3, -d / 2 + 0.2);
     this.add(back, 0.15, 'rise');

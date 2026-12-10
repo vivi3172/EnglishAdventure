@@ -111,7 +111,7 @@ export class Sound {
     if (this.ambKind === kind) return;
     this.ambKind = kind;
     if (this.ambLoop) { const g = this.ambLoop; g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4); setTimeout(() => g.disconnect(), 2000); this.ambLoop = null; }
-    const loops = { rain: [900, 0.06, 'lowpass'], cafe: [500, 0.012, 'bandpass'], market: [700, 0.01, 'bandpass'], office: [300, 0.008, 'lowpass'], restaurant: [600, 0.012, 'bandpass'], town: [380, 0.006, 'lowpass'] };
+    const loops = { rain: [900, 0.06, 'lowpass'], cafe: [500, 0.012, 'bandpass'], market: [700, 0.01, 'bandpass'], office: [300, 0.008, 'lowpass'], restaurant: [600, 0.012, 'bandpass'], town: [380, 0.006, 'lowpass'], park: [420, 0.005, 'lowpass'], home: [300, 0.003, 'lowpass'], library: [260, 0.003, 'lowpass'], station: [180, 0.02, 'lowpass'], airport: [450, 0.012, 'bandpass'], hotel: [500, 0.006, 'bandpass'], bakery: [520, 0.009, 'bandpass'] };
     const spec = this.raining && kind === 'town' ? loops.rain : loops[kind];
     if (!spec) return;
     const c = this.ctx;
@@ -128,10 +128,29 @@ export class Sound {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const r = Math.random(), b = this.ambBus;
     switch (this.ambKind) {
-      case 'town': case 'home':
+      case 'town': case 'home': case 'park':
         if (!this.raining && r < 0.12) { const base = 2400 + Math.random() * 1400; for (let i = 0; i < 3; i++) this.tone(base, 0.08, { vol: 0.025, at: i * 0.11, slide: 1.3, bus: b }); }
         if (this.ambKind === 'home' && r > 0.5) this.tone(1800, 0.03, { type: 'square', vol: 0.006, bus: b }); // 時鐘滴答
         if (this.raining && r < 0.02) this.noise(2.5, { freq: 120, q: 0.5, vol: 0.12, type: 'lowpass', bus: b }); // 遠方雷聲
+        if (this.ambKind === 'park' && r > 0.97) { this.tone(520, 0.09, { type: 'square', vol: 0.012, slide: 0.8, bus: b }); this.tone(480, 0.09, { type: 'square', vol: 0.012, slide: 0.8, at: 0.14, bus: b }); } // 鴨子
+        break;
+      case 'library':
+        if (r < 0.05) this.noise(0.35, { freq: 3500, q: 0.8, vol: 0.03, sweep: 0.4, bus: b }); // 翻書
+        if (r > 0.5) this.tone(1800, 0.03, { type: 'square', vol: 0.004, bus: b });
+        break;
+      case 'station':
+        if (r < 0.03) [784, 659, 523].forEach((f, i) => this.tone(f, 0.5, { vol: 0.03, at: i * 0.45, bus: b })); // 廣播提示音
+        if (r > 0.97) this.noise(3.0, { freq: 90, q: 0.7, vol: 0.12, type: 'lowpass', bus: b }); // 列車
+        break;
+      case 'airport':
+        if (r < 0.025) [659, 880, 784].forEach((f, i) => this.tone(f, 0.6, { vol: 0.03, at: i * 0.5, bus: b }));
+        if (r > 0.985) this.noise(4.0, { freq: 140, q: 0.5, vol: 0.08, type: 'lowpass', sweep: 0.6, bus: b }); // 遠方飛機
+        break;
+      case 'hotel':
+        if (r < 0.03) this.tone(2350, 0.6, { vol: 0.02, bus: b }); // 電梯
+        break;
+      case 'bakery':
+        if (r < 0.06) this.tone(2800 + Math.random() * 600, 0.1, { vol: 0.012, bus: b });
         break;
       case 'cafe':
         if (r < 0.1) this.tone(2600 + Math.random() * 900, 0.12, { vol: 0.02, bus: b }); // 杯盤
