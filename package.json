@@ -1,0 +1,19 @@
+{
+  "name": "englishadventure",
+  "version": "0.1.0",
+  "description": "English Adventure — 我的英語小鎮：3D 紙雕立體書英語生活冒險遊戲",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test:content": "node scripts/check-content.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#a8794f" />
+  <meta name="description" content="English Adventure — 我的英語小鎮：在 3D 紙雕立體書小鎮裡生活、購物、工作，自然學會英文。" />
+  <title>English Adventure — 我的英語小鎮</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D 紙雕英語小鎮"></canvas>
+
+    <div id="loading" class="screen">
+      <div class="loading-book">📖</div>
+      <p>Cutting and folding paper… 正在剪紙、摺紙，打造你的英語小鎮</p>
+    </div>
+
+    <div id="cover-ui" class="screen hidden">
+      <div class="cover-actions">
+        <button id="btn-start" class="big-btn primary">📖 Start Adventure<small>開始冒險</small></button>
+        <button id="btn-continue" class="big-btn hidden">🏡 Continue<small>繼續上次的生活</small></button>
+      </div>
+      <p class="cover-note">No account needed · 不需要註冊，進度只存在這台裝置</p>
+    </div>
+    <button id="btn-skip" class="pill-btn hidden">Skip 跳過開場 ⏭</button>
+
+    <div id="hud" class="hidden">
+      <div id="hud-left">
+        <div id="hud-loc" class="paper-card">
+          <div class="loc-en" id="loc-en">Daily Life Town</div>
+          <div class="loc-zh" id="loc-zh">生活小鎮</div>
+          <div class="hud-stats"><span id="st-level" title="經驗等級">⭐ Lv.1</span><span id="st-coins" title="金幣">🪙 20</span></div>
+        </div>
+        <button id="hud-task" class="paper-card hidden" aria-label="目前任務">
+          <span class="t-icon">🎯</span>
+          <span class="t-text"><b id="task-en"></b><small id="task-zh"></small></span>
+          <span class="t-go" id="task-go">Go ▶</span>
+        </button>
+      </div>
+
+      <div id="hud-buttons">
+        <button class="round-btn" id="btn-today" title="Daily Adventure 今日冒險"><span>☀️</span><small>Today</small></button>
+        <button class="round-btn" id="btn-map" title="Map 地圖"><span>🗺️</span><small>Map</small></button>
+        <button class="round-btn" id="btn-journal" title="English Journal 英文冒險手帳"><span>📔</span><small>Journal</small></button>
+        <button class="round-btn" id="btn-settings" title="Settings 設定"><span>⚙️</span><small>Settings</small></button>
+      </div>
+
+      <div id="joystick" class="hidden" aria-label="移動搖桿"><div class="stick"></div></div>
+      <div id="key-hint" class="hidden"></div>
+
+      <div id="hud-actions">
+        <button class="round-btn big" id="btn-buddy" title="Ask Buddy 問問 Buddy"><span class="buddy-ico"></span><small>Buddy</small></button>
+        <button class="round-btn" id="btn-camera" title="切換視角"><span>🎥</span><small id="cam-label">Follow</small></button>
+        <button class="round-btn" id="btn-ride" title="開車／步行"><span id="ride-ico">🚕</span><small id="ride-label">Drive</small></button>
+      </div>
+
+      <button id="ctx-action" class="big-btn explore hidden"></button>
+
+      <div id="inside-bar" class="hidden">
+        <button id="btn-exit" class="pill-btn static">🚪 Exit <small>離開</small></button>
+        <div id="inside-words" class="paper-card small-card"></div>
+      </div>
+      <div id="todo" class="paper-card hidden"></div>
+      <div id="task-hint" class="hidden"></div>
+    </div>
+
+    <div id="talk" class="hidden" role="dialog" aria-live="polite">
+      <div class="talk-avatar" id="talk-avatar"></div>
+      <div class="talk-bubble paper-card">
+        <div class="talk-head"><b id="talk-name"></b><small id="talk-role"></small>
+          <span class="talk-tools">
+            <button id="talk-play" title="Replay 重播">🔊</button>
+            <button id="talk-slow" title="Slow 慢速">🐢</button>
+            <button id="talk-zh" title="中文提示">中</button>
+          </span>
+        </div>
+        <div class="talk-line" id="talk-line"></div>
+        <div class="talk-zh hidden" id="talk-zhline"></div>
+        <div class="talk-body" id="talk-body"></div>
+      </div>
+    </div>
+
+    <div id="wordpop" class="paper-card hidden"></div>
+
+    <div id="modal" class="hidden" role="dialog">
+      <div class="modal-sheet paper-card">
+        <button class="close-btn" id="modal-close" aria-label="Close 關閉">✕</button>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+    <div id="stamp-fx" class="hidden"></div>
+    <div id="fade" class="hidden"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
